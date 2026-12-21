@@ -190,9 +190,29 @@ function origin(el) {
   return { ok, x, y, rad };
 }
 const canVT = () => !!document.startViewTransition && !reduceMotion.matches;
-function openStage(fromEl) {
-  if (stageOpen || busy) return;
+// Espera a que el tamaño de la ventana deje de cambiar (al entrar o salir de
+// pantalla completa el navegador redimensiona la página en varios pasos).
+function settle(max = 1000) {
+  return new Promise(res => {
+    let w = innerWidth, h = innerHeight, still = 0; const t0 = performance.now();
+    const f = () => {
+      if (innerWidth === w && innerHeight === h) { if (++still >= 4) return res(); } else { w = innerWidth; h = innerHeight; still = 0; }
+      if (performance.now() - t0 > max) return res();
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+}
+const wantFs = () => prefs.fs && document.fullscreenEnabled && !document.fullscreenElement;
+async function openStage(fromEl) {
+  if (stageOpen || busy) return false;
+  busy = true;
   audio();
+  // Primero la pantalla completa y, cuando la ventana ya tiene su tamaño final,
+  // la transición: así no hay un salto al terminar la animación.
+  if (wantFs()) {
+    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await settle(); } catch {}
+  }
   const o = origin(fromEl), st = $('stage'), dial = $('stageDial');
   const show = () => {
     if (fromEl) fromEl.style.viewTransitionName = '';
@@ -201,8 +221,7 @@ function openStage(fromEl) {
     lastIdx = -1; lastShown = ''; draw();
   };
   if (!history.state?.ritmoStage) history.pushState({ ritmoStage: 1 }, '');
-  const after = () => { dial.style.viewTransitionName = ''; busy = false; renderCta(); goFullscreen(); };
-  busy = true;
+  const after = () => { dial.style.viewTransitionName = ''; busy = false; renderCta(); };
   if (canVT()) {
     if (o.ok && fromEl) fromEl.style.viewTransitionName = 'dial';
     document.documentElement.dataset.vt = 'open';
@@ -216,12 +235,13 @@ function openStage(fromEl) {
         .finished.finally(() => { st.classList.remove('enter'); after(); });
     } else after();
   }
+  return true;
 }
 function closeStage() { if (history.state?.ritmoStage) history.back(); else doClose(); }
 async function doClose() {
   if (!stageOpen || busy) return;
   busy = true;
-  if (document.fullscreenElement) { try { await document.exitFullscreen(); await new Promise(r => setTimeout(r, 120)); } catch {} }
+  if (document.fullscreenElement) { try { await document.exitFullscreen(); await settle(); } catch {} }
   const st = $('stage'), dial = $('stageDial');
   const finished = st.classList.contains('finished');
   if (finished) { st.classList.remove('finished'); $('done').hidden = true; segs = build(); idx = 0; acc = 0; lastIdx = -1; }
@@ -267,8 +287,7 @@ function showDone() {
 /* ---------- Controles ---------- */
 function startTraining(fromEl) {
   if (!segs.length) { toast('Añade al menos un ejercicio'); return; }
-  openStage(fromEl);
-  if (!running) play();
+  openStage(fromEl).then(ok => { if (ok && !running) play(); });
 }
 $('start').onclick = () => startTraining($('heroDial'));
 $('heroDial').onclick = () => startTraining($('heroDial'));
