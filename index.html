@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff4a1c">
+<meta name="description" content="Temporizador de intervalos configurable para entrenar: ejercicios por tiempo o repeticiones, descansos, rondas e historial de sesiones.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ritmo">
+<title>Ritmo · cronómetro de entrenamiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header>
+  <div><h1>Ritmo</h1><p>Configura tus ejercicios, descansos y rondas, y dale a empezar.</p></div>
+</header>
+
+<main>
+<section id="stage" data-ph="prep" aria-live="polite">
+  <div class="top"><span class="pill" id="roundLbl">Ronda 1 / 3</span><span class="pill" id="exLbl">Ejercicio 1 / 4</span><span class="pill" id="leftLbl">Quedan 0:00</span></div>
+  <div class="dial">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="92"/><circle class="bar" id="ring" cx="100" cy="100" r="92" stroke-dasharray="578.05" stroke-dashoffset="0"/></svg>
+    <div class="center"><div id="phase">Preparados</div><div id="clock" class="num">0:10</div><div id="exname">Sentadillas</div></div>
+  </div>
+  <div class="next" id="next"></div>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <div class="ctrls">
+    <button id="back" aria-label="Fase anterior"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+    <button id="play">Empezar</button>
+    <button id="skip" aria-label="Saltar fase"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zM16 6h2v12h-2z"/></svg></button>
+    <button id="reset" aria-label="Reiniciar"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg></button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="optBeep" checked> Pitidos</label>
+    <label><input type="checkbox" id="optVoice" checked> Voz</label>
+  </div>
+</section>
+
+<section id="editor">
+  <div class="card">
+    <h2>Sesión</h2>
+    <div class="presets" id="presets"></div>
+    <div class="row" style="margin-top:14px">
+      <div><label for="prep">Preparación</label><input id="prep" inputmode="numeric" value="0:10"></div>
+      <div><label for="rounds">Rondas</label><input id="rounds" type="number" min="1" max="99" value="3"></div>
+      <div><label for="rrest">Descanso entre rondas</label><input id="rrest" inputmode="numeric" value="1:00"></div>
+    </div>
+    <div class="sum"><div><b id="sumTotal">0:00</b>Duración total</div><div><b id="sumWork">0:00</b>Trabajo</div><div><b id="sumRest">0:00</b>Descanso</div><div id="sumRepsBox" hidden><b id="sumReps">0</b>Series por reps</div></div>
+    <p class="hint">Los tiempos admiten segundos (45) o minutos:segundos (1:30). En los ejercicios por repeticiones el reloj espera a que pulses «Hecho»; su duración no entra en el total.</p>
+  </div>
+
+  <div class="card">
+    <h2>Ejercicios</h2>
+    <ul id="list"></ul>
+    <button class="add" id="addEx">+ Añadir ejercicio</button>
+  </div>
+
+  <div class="card">
+    <h2>Mis rutinas</h2>
+    <div class="saverow"><input id="rname" placeholder="Nombre de la rutina" aria-label="Nombre de la rutina"><button id="saveR">Guardar</button></div>
+    <div class="saved" id="saved"></div>
+    <p class="hint" id="savedNote">Se guardan en este navegador.</p>
+  </div>
+</section>
+</main>
+
+<section id="history">
+  <h2>Historial</h2>
+  <p id="histNote">Cargando…</p>
+  <div class="hgrid">
+    <div>
+      <div class="kpis">
+        <div class="kpi hot"><b id="kWeek">0</b><span>Sesiones esta semana</span></div>
+        <div class="kpi"><b id="kTime">0:00</b><span>Tiempo esta semana</span></div>
+        <div class="kpi"><b id="kStreak">0</b><span>Días seguidos</span></div>
+        <div class="kpi"><b id="kAll">0</b><span>Sesiones en total</span></div>
+      </div>
+      <div class="chart"><h3>Minutos entrenados, últimos 14 días</h3><div class="bars" id="bars"></div></div>
+    </div>
+    <div><ul id="hlist"></ul><button id="more" hidden>Ver más</button></div>
+  </div>
+</section>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="undo">Deshacer</button></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
