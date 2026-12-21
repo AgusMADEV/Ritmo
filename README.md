@@ -44,7 +44,7 @@ Sin configurar nada, Ritmo guarda las rutinas y el historial solo en el disposit
    - Si solo la vas a usar tú, puedes desactivar **Confirm email** para que la cuenta funcione al momento, sin email de confirmación.
    - No hace falta editar ninguna plantilla de email: Ritmo usa las que trae Supabase.
 4. **Dirección de la app:** en *Authentication → URL Configuration*, pon en *Site URL* la dirección de GitHub Pages (`https://<usuario>.github.io/ritmo/`) y añádela también en *Redirect URLs*, junto con `http://localhost:8000/` para probar en local. Es adonde llevan los enlaces de confirmar la cuenta y de recuperar la contraseña.
-5. **Conecta la app:** en *Project Settings → API* copia la *Project URL* y la *publishable key* (o la *anon key*) en [`js/config.js`](js/config.js). Esa clave es pública por diseño: lo que protege los datos son las reglas del paso 2.
+5. **Conecta la app:** con el botón *Connect* del proyecto (o en *Settings → API Keys* e *Integrations → Data API*) copia la *Project URL* y la *publishable key* (o la *anon key*) en [`js/config.js`](js/config.js). Esa clave es pública por diseño: lo que protege los datos son las reglas del paso 2.
 6. Sube `VERSION` en `sw.js`, haz commit y push.
 
 En la app aparecerá la tarjeta **Tu cuenta**: creas la cuenta con tu email y una contraseña, y entras con ellas en cada dispositivo. Si la olvidas, «He olvidado la contraseña» te envía un enlace para poner otra. Las rutinas y el historial que ya tenías en ese dispositivo se suben a tu cuenta la primera vez.
@@ -75,5 +75,6 @@ icons/                 Iconos de la app
 ## Próximos pasos
 
 - [ ] Publicar en GitHub Pages y probarla instalada en el móvil.
-- [ ] Crear el proyecto de Supabase y rellenar `js/config.js`.
+- [x] Crear el proyecto de Supabase y rellenar `js/config.js`.
+- [ ] Ejecutar `supabase/schema.sql` y configurar la URL de la app en Supabase.
 - [ ] Empaquetarla con [Capacitor](https://capacitorjs.com/) para Google Play y App Store, con notificaciones y sonido con la pantalla bloqueada.
