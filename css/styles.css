@@ -364,7 +364,10 @@ h2 { font-size: 19px; line-height: 1.2; letter-spacing: -.02em; font-weight: 500
 .stage.paused .glow { animation-play-state: paused; opacity: .45; }
 
 .st-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.st-right { display: flex; gap: 8px; }
+#fsBtn[aria-pressed=true] { background: rgba(255, 255, 255, .16); }
 .st-meta { display: flex; align-items: center; gap: 12px; color: rgba(244, 244, 245, .66); font-size: 14px; font-weight: 500; }
+@media (max-width: 440px) { .st-meta { flex-direction: column; gap: 0; font-size: 13px; text-align: center; line-height: 1.35; } .st-meta .sep { display: none; } }
 .st-meta .sep { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .5; }
 .icon {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0 12px; border-radius: 999px;
@@ -452,6 +455,9 @@ h2 { font-size: 19px; line-height: 1.2; letter-spacing: -.02em; font-weight: 500
 .stage.finished .st-done > :nth-child(4) { animation-delay: .24s; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(8px); } }
 .st-main, .st-meta, #endBtn { transition: opacity .5s var(--ease); }
+/* Fundido mientras el sistema cambia a pantalla completa */
+.stage .st-top, .stage .st-main, .stage .st-done, .stage .glow { transition: opacity .45s var(--ease), transform .6s var(--ease); }
+.stage.fs-swap .st-top, .stage.fs-swap .st-main, .stage.fs-swap .st-done, .stage.fs-swap .glow { opacity: 0; transform: scale(.97); transition-duration: .2s; }
 
 /* Entrada del cronómetro sin View Transitions: las piezas aparecen en cascada */
 .stage.enter .st-top, .stage.enter .st-side { animation: rise .7s var(--ease) both .25s; }

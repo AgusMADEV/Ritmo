@@ -157,7 +157,7 @@
           <label class="switch"><span><b>Pitidos</b><small>En los últimos 3 segundos y al cambiar de fase</small></span><input type="checkbox" id="optBeep"><i></i></label>
           <label class="switch"><span><b>Voz</b><small>Anuncia el siguiente ejercicio</small></span><input type="checkbox" id="optVoice"><i></i></label>
           <label class="switch"><span><b>Vibración</b><small>Al cambiar de fase, en móviles compatibles</small></span><input type="checkbox" id="optVibe"><i></i></label>
-          <label class="switch"><span><b>Pantalla completa</b><small>Ocupa toda la pantalla al empezar</small></span><input type="checkbox" id="optFs"><i></i></label>
+          <label class="switch"><span><b>Pantalla completa del sistema</b><small>Al empezar, oculta también el navegador. Su cambio de tamaño lo hace el sistema y se nota un fundido. También con el botón del cronómetro o la tecla F</small></span><input type="checkbox" id="optFs"><i></i></label>
         </section>
       </div>
     </section>
@@ -184,7 +184,10 @@
   <div class="st-top">
     <button class="icon" id="minimize" aria-label="Minimizar"><svg><use href="#i-down"/></svg></button>
     <div class="st-meta"><span id="roundLbl">Ronda 1 de 3</span><span class="sep"></span><span id="exLbl">Ejercicio 1 de 4</span></div>
-    <button class="icon" id="endBtn" aria-label="Terminar sesión"><svg><use href="#i-stop"/></svg><span id="endLbl"></span></button>
+    <div class="st-right">
+      <button class="icon" id="fsBtn" aria-label="Pantalla completa" aria-pressed="false"><svg><use href="#i-expand"/></svg></button>
+      <button class="icon" id="endBtn" aria-label="Terminar sesión"><svg><use href="#i-stop"/></svg><span id="endLbl"></span></button>
+    </div>
   </div>
   <div class="st-main">
     <div class="st-dial" id="stageDial">

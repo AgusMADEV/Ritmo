@@ -1,6 +1,6 @@
 // Service worker de Ritmo: guarda la app para que funcione sin conexión.
 // Cambia VERSION en cada despliegue para que los móviles descarguen la versión nueva.
-const VERSION = 'ritmo-v7';
+const VERSION = 'ritmo-v8';
 const APP = [
   './',
   'index.html',

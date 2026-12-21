@@ -24,8 +24,10 @@ async function putRoutine(x) { const { id, ...body } = x; if (colR) { try { awai
 async function dropRoutine(id) { if (colR) { try { await colR.doc(id).delete(); return; } catch {} } store.set('crono.saved', saved); }
 
 /* ---------- Preferencias ---------- */
-const prefs = { beep: true, voice: true, vibe: true, fs: true, ...store.get('ritmo.prefs', {}) };
-for (const [id, k] of [['optBeep', 'beep'], ['optVoice', 'voice'], ['optVibe', 'vibe'], ['optFs', 'fs']]) {
+const prefs = { beep: true, voice: true, vibe: true, ...store.get('ritmo.prefs', {}) };
+prefs.sysfs ??= false; // pantalla completa del sistema: opcional (su cambio de tamaño no se puede animar)
+delete prefs.fs;
+for (const [id, k] of [['optBeep', 'beep'], ['optVoice', 'voice'], ['optVibe', 'vibe'], ['optFs', 'sysfs']]) {
   $(id).checked = prefs[k];
   $(id).onchange = e => { prefs[k] = e.target.checked; store.set('ritmo.prefs', prefs); };
 }
@@ -203,16 +205,10 @@ function settle(max = 1000) {
     requestAnimationFrame(f);
   });
 }
-const wantFs = () => prefs.fs && document.fullscreenEnabled && !document.fullscreenElement;
 async function openStage(fromEl) {
   if (stageOpen || busy) return false;
   busy = true;
   audio();
-  // Primero la pantalla completa y, cuando la ventana ya tiene su tamaño final,
-  // la transición: así no hay un salto al terminar la animación.
-  if (wantFs()) {
-    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await settle(); } catch {}
-  }
   const o = origin(fromEl), st = $('stage'), dial = $('stageDial');
   const show = () => {
     if (fromEl) fromEl.style.viewTransitionName = '';
@@ -221,7 +217,7 @@ async function openStage(fromEl) {
     lastIdx = -1; lastShown = ''; draw();
   };
   if (!history.state?.ritmoStage) history.pushState({ ritmoStage: 1 }, '');
-  const after = () => { dial.style.viewTransitionName = ''; busy = false; renderCta(); };
+  const after = () => { dial.style.viewTransitionName = ''; busy = false; renderCta(); if (prefs.sysfs) setFs(true); };
   if (canVT()) {
     if (o.ok && fromEl) fromEl.style.viewTransitionName = 'dial';
     document.documentElement.dataset.vt = 'open';
@@ -241,7 +237,7 @@ function closeStage() { if (history.state?.ritmoStage) history.back(); else doCl
 async function doClose() {
   if (!stageOpen || busy) return;
   busy = true;
-  if (document.fullscreenElement) { try { await document.exitFullscreen(); await settle(); } catch {} }
+  if (document.fullscreenElement) { busy = false; await setFs(false); busy = true; }
   const st = $('stage'), dial = $('stageDial');
   const finished = st.classList.contains('finished');
   if (finished) { st.classList.remove('finished'); $('done').hidden = true; segs = build(); idx = 0; acc = 0; lastIdx = -1; }
@@ -268,10 +264,24 @@ async function doClose() {
       .finished.finally(() => { hide(); after(); });
   } else { hide(); after(); }
 }
-function goFullscreen() {
-  if (!prefs.fs || !stageOpen || document.fullscreenElement || !document.fullscreenEnabled) return;
-  document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+// Pantalla completa del sistema. El navegador cambia el tamaño de golpe y eso
+// no se puede animar, así que el contenido se funde a negro durante el cambio
+// y reaparece ya con el tamaño nuevo.
+let fsBusy = false;
+async function setFs(on) {
+  if (fsBusy || !document.fullscreenEnabled || on === !!document.fullscreenElement || busy) return;
+  fsBusy = true;
+  const st = $('stage'), fade = !reduceMotion.matches;
+  if (fade) { st.classList.add('fs-swap'); await new Promise(r => setTimeout(r, 220)); }
+  try { on ? await document.documentElement.requestFullscreen({ navigationUI: 'hide' }) : await document.exitFullscreen(); await settle(); } catch {}
+  st.classList.remove('fs-swap');
+  if (fade) await new Promise(r => setTimeout(r, 450));
+  fsBusy = false;
 }
+const fsSync = () => { const on = !!document.fullscreenElement; $('fsBtn').setAttribute('aria-pressed', on); $('fsBtn').setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa'); };
+document.addEventListener('fullscreenchange', fsSync);
+$('fsBtn').hidden = !document.fullscreenEnabled;
+$('fsBtn').onclick = () => setFs(!document.fullscreenElement);
 addEventListener('popstate', () => { if (stageOpen) doClose(); });
 
 function showDone() {
@@ -317,7 +327,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') jump(1);
   else if (e.key === 'ArrowLeft') $('back').click();
   else if (e.key === 'Escape' && !document.fullscreenElement) closeStage();
-  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : goFullscreen();
+  else if (e.key === 'f' || e.key === 'F') setFs(!document.fullscreenElement);
 });
 document.addEventListener('visibilitychange', () => { if (running && document.visibilityState === 'visible') { lock = null; wake(true); kick(); } });
 
