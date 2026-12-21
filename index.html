@@ -65,7 +65,22 @@
     <h2>Mis rutinas</h2>
     <div class="saverow"><input id="rname" placeholder="Nombre de la rutina" aria-label="Nombre de la rutina"><button id="saveR">Guardar</button></div>
     <div class="saved" id="saved"></div>
-    <p class="hint" id="savedNote">Se guardan en este navegador.</p>
+    <p class="hint" id="savedNote">Se guardan en este dispositivo.</p>
+  </div>
+
+  <div class="card" id="account" hidden>
+    <h2>Tu cuenta</h2>
+    <div id="accOut">
+      <p class="lead">Inicia sesión para tener tus rutinas y tu historial en todos tus dispositivos.</p>
+      <div class="saverow"><input id="accMail" type="email" autocomplete="email" placeholder="tu@email.com" aria-label="Email"><button id="accSend">Enviar código</button></div>
+      <div class="saverow" id="accCodeRow" hidden><input id="accCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Código del email" aria-label="Código del email"><button id="accVerify">Entrar</button></div>
+    </div>
+    <div id="accIn" hidden>
+      <p class="lead">Conectado como <b id="accEmail"></b></p>
+      <p class="hint" id="accSync"></p>
+      <button id="accLogout">Cerrar sesión</button>
+    </div>
+    <p class="hint" id="accMsg" role="status"></p>
   </div>
 </section>
 </main>
@@ -88,6 +103,8 @@
 </section>
 <div id="toast" role="status"><span id="toastMsg"></span><button id="undo">Deshacer</button></div>
 
+<script src="js/config.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

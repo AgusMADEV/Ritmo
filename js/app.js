@@ -255,14 +255,23 @@ function syncRoutines(c){
     renderSaved();
   },()=>{colR=null;note.textContent='Se guardan en este navegador.'});
 }
+// Dónde se sincronizan los datos: la base de datos del artifact en claude.ai,
+// o Supabase (js/cloud.js) en la app. Sin ninguna, todo queda en el dispositivo.
+async function getRoot(){
+  if(window.claude?.use){
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    const id=db&&user?await user.id():null;
+    return id?db.doc('data/users/'+id+'/app'):null;
+  }
+  return (await window.RitmoCloud?.ready)||null;
+}
 async function initDb(){
   const note=$('histNote');
   try{
-    const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
-    const id=db&&user?await user.id():null;
-    if(!id){note.textContent='Guardado solo en este navegador.';return}
-    syncRoutines(db.doc('data/users/'+id+'/app').collection('routines'));
-    const c=db.doc('data/users/'+id+'/app').collection('history');
+    const root=await getRoot();
+    if(!root){note.textContent='Guardado solo en este dispositivo.';return}
+    syncRoutines(root.collection('routines'));
+    const c=root.collection('history');
     const t=setTimeout(()=>{note.textContent='No se puede conectar con tu historial ahora mismo; se muestra la copia de este navegador.'},10000);
     let migrated=false;
     c.orderBy('at','desc').onSnapshot(snap=>{
@@ -273,8 +282,8 @@ async function initDb(){
       if(!snap.metadata.fromCache){clearTimeout(t);note.textContent='Guardado en tu cuenta: lo ves desde cualquier dispositivo. Solo tú puedes verlo.';
         if(!migrated){migrated=true;store.set('crono.history',[]);(async()=>{for(const h of pend)await saveRec(h)})()}}
       hist=[...remote,...pend].sort((a,b)=>b.at-a.at);renderHist();
-    },err=>{clearTimeout(t);col=null;note.textContent='Guardado solo en este navegador.'});
-  }catch{note.textContent='Guardado solo en este navegador.'}
+    },err=>{clearTimeout(t);col=null;note.textContent='Guardado solo en este dispositivo.'});
+  }catch{note.textContent='Guardado solo en este dispositivo.'}
 }
 
 /* ---------- Arranque (conserva estado si la página se recarga) ---------- */

@@ -11,6 +11,7 @@ Es una **app web instalable (PWA)**: se abre en el navegador, se puede añadir a
 - **Rutinas de ejemplo:** Circuito HIIT, Tabata, EMOM 10, Fuerza 5×5 y Mixto.
 - **Mis rutinas:** guarda y carga tus sesiones.
 - **Durante el entreno:** color según la fase, pitidos en los últimos 3 segundos, aviso por voz del siguiente ejercicio, pantalla siempre encendida y atajos de teclado (espacio y flechas).
+- **Sincronización** opcional entre dispositivos con tu cuenta, también sin conexión.
 - **Historial:** cada sesión, completa o no, con detalle por ejercicio, resumen semanal, racha de días y gráfica de los últimos 14 días.
 
 ## Probarla en local
@@ -33,11 +34,31 @@ Para instalarla en el móvil, abre esa dirección y usa **Añadir a pantalla de 
 
 Cuando publiques cambios, sube el número de `VERSION` en `sw.js` para que los móviles descarguen la versión nueva.
 
-## Dónde se guardan los datos
+## Sincronizar entre dispositivos (Supabase)
 
-Las rutinas y el historial se guardan en el navegador del dispositivo (`localStorage`). Si borras los datos del navegador o cambias de móvil, no se conservan.
+Sin configurar nada, Ritmo guarda las rutinas y el historial solo en el dispositivo. Para tenerlos en el móvil y en el ordenador a la vez, conéctala a [Supabase](https://supabase.com) (tiene plan gratuito). Son unos 10 minutos:
 
-El código también sabe sincronizarlos con la cuenta del usuario cuando la página corre como artifact en claude.ai (`window.claude`). Fuera de ahí ese código no se usa. Para sincronizar entre dispositivos en la app habrá que añadir un backend propio (por ejemplo Supabase o Firebase).
+1. **Crea un proyecto** en supabase.com.
+2. **Crea la tabla:** en *SQL Editor*, pega el contenido de [`supabase/schema.sql`](supabase/schema.sql) y pulsa *Run*. Crea la tabla `docs` con reglas para que cada persona solo vea sus propios datos.
+3. **Activa el código por email:** en *Authentication → Emails → Magic Link*, añade el código a la plantilla, por ejemplo:
+   ```html
+   <h2>Tu código para Ritmo</h2>
+   <p>Escribe este código en la app: <strong>{{ .Token }}</strong></p>
+   <p>O entra con este enlace: <a href="{{ .ConfirmationURL }}">Entrar en Ritmo</a></p>
+   ```
+   El código es importante: con la app instalada en el móvil, el enlace del email se abre en el navegador y no dentro de la app.
+4. **Dirección de la app:** en *Authentication → URL Configuration*, pon en *Site URL* la dirección de GitHub Pages (`https://<usuario>.github.io/ritmo/`) y añádela también en *Redirect URLs*, junto con `http://localhost:8000/` para probar en local.
+5. **Conecta la app:** en *Project Settings → API* copia la *Project URL* y la *publishable key* (o la *anon key*) en [`js/config.js`](js/config.js). Esa clave es pública por diseño: lo que protege los datos son las reglas del paso 2.
+6. Sube `VERSION` en `sw.js`, haz commit y push.
+
+En la app aparecerá la tarjeta **Tu cuenta**: escribes tu email, recibes un código y entras. Las rutinas y el historial que ya tenías en ese dispositivo se suben a tu cuenta la primera vez.
+
+**Cómo funciona**
+
+- Cada cambio se guarda al momento en el dispositivo y se sube en cuanto hay conexión, así que en el gimnasio sin cobertura también funciona. La tarjeta de cuenta indica si quedan cambios pendientes.
+- Los demás dispositivos ven los cambios al momento (en tiempo real) o al volver a abrir la app.
+- Al cerrar sesión se borra la copia local de esa cuenta del dispositivo.
+- La versión de la página como artifact de claude.ai usa la base de datos de Claude en lugar de Supabase. El mismo código detecta en cuál está.
 
 ## Estructura
 
@@ -45,6 +66,10 @@ El código también sabe sincronizarlos con la cuenta del usuario cuando la pág
 index.html             Página y estructura
 css/styles.css         Estilos (tema claro y oscuro)
 js/app.js              Lógica: secuencia, motor del cronómetro, editor, historial
+js/cloud.js            Sincronización con Supabase (inicio de sesión y cola sin conexión)
+js/config.js           Dirección y clave de tu proyecto de Supabase
+js/vendor/             Librería de Supabase (supabase-js 2.119.2)
+supabase/schema.sql    Tabla y reglas de seguridad de la base de datos
 sw.js                  Service worker (modo sin conexión)
 manifest.webmanifest   Datos para instalarla como app
 icons/                 Iconos de la app
@@ -53,5 +78,5 @@ icons/                 Iconos de la app
 ## Próximos pasos
 
 - [ ] Publicar en GitHub Pages y probarla instalada en el móvil.
-- [ ] Sincronizar rutinas e historial entre dispositivos con un backend.
+- [ ] Crear el proyecto de Supabase y rellenar `js/config.js`.
 - [ ] Empaquetarla con [Capacitor](https://capacitorjs.com/) para Google Play y App Store, con notificaciones y sonido con la pantalla bloqueada.
