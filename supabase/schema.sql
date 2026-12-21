@@ -16,6 +16,12 @@ create table if not exists public.docs (
 
 alter table public.docs enable row level security;
 
+-- Los proyectos nuevos no dan permisos de tabla por defecto: los usuarios con
+-- sesión iniciada pueden usar la tabla, y las reglas de abajo limitan qué filas.
+-- Los visitantes sin cuenta (anon) no tienen ningún permiso.
+grant select, insert, update, delete on public.docs to authenticated;
+revoke all on public.docs from anon;
+
 drop policy if exists "leer lo propio" on public.docs;
 drop policy if exists "crear lo propio" on public.docs;
 drop policy if exists "cambiar lo propio" on public.docs;

@@ -70,8 +70,9 @@
                 { onConflict: 'user_id,coll,id' })
             : await sb.from('docs').delete().eq('coll', op.coll).eq('id', op.id);
           if (error) {
-            // Un error de datos no se arregla reintentando: se descarta ese cambio.
-            if (error.code && /^(22|23|42)/.test(error.code)) console.warn('Cambio descartado', op, error);
+            // Un dato inválido no se arregla reintentando: se descarta ese cambio.
+            // Cualquier otro error (red, permisos, sesión) deja el cambio en cola.
+            if (error.code && /^(22|23)/.test(error.code)) console.warn('Cambio descartado', op, error);
             else throw error;
           } else applyToCache(op);
           const rest = outbox(); rest.shift(); ls.set(outboxKey(), rest);
