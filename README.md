@@ -8,9 +8,12 @@ Es una **app web instalable (PWA)**: se abre en el navegador, se puede añadir a
 
 - **Ejercicios por tiempo o por repeticiones.** En los de repeticiones el reloj espera a que pulses «Hecho».
 - **Descansos** después de cada ejercicio y entre rondas, preparación inicial y número de rondas.
+- **Diseño:** oscuro por defecto (también claro, según el sistema), tipografía Geist y un dial que dibuja la sesión entera: cada arco es un ejercicio o un descanso.
 - **Rutinas de ejemplo:** Circuito HIIT, Tabata, EMOM 10, Fuerza 5×5 y Mixto.
 - **Mis rutinas:** guarda y carga tus sesiones.
-- **Durante el entreno:** color según la fase, pitidos en los últimos 3 segundos, aviso por voz del siguiente ejercicio, pantalla siempre encendida y atajos de teclado (espacio y flechas).
+- **Cronómetro a pantalla completa:** al pulsar Empezar, el dial de la sesión se transforma en el cronómetro con una transición fluida (View Transitions API, con alternativa animada en navegadores sin ella). Anillo de la fase y anillo de la sesión que avanzan de forma continua, color que cambia suavemente según la fase y pantalla final con el resumen.
+- **Mini reproductor:** si minimizas el cronómetro, sigue en marcha en una cápsula flotante desde la que puedes pausar o volver.
+- **Durante el entreno:** pitidos en los últimos 3 segundos, aviso por voz del siguiente ejercicio, vibración en móviles compatibles, pantalla siempre encendida y atajos de teclado (espacio, flechas, Esc para minimizar y F para pantalla completa). Todo se activa o desactiva en Ajustes.
 - **Sincronización** opcional entre dispositivos con tu cuenta, también sin conexión.
 - **Historial:** cada sesión, completa o no, con detalle por ejercicio, resumen semanal, racha de días y gráfica de los últimos 14 días.
 
