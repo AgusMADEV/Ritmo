@@ -28,7 +28,7 @@ Después abre http://localhost:8000.
 
 1. En el repositorio: **Settings → Pages**.
 2. En *Source* elige **Deploy from a branch**, rama `main` y carpeta `/ (root)`.
-3. En un minuto estará en `https://<usuario>.github.io/ritmo/`.
+3. En un minuto estará en `https://agusmadev.github.io/Ritmo/` (con R mayúscula, como el repositorio).
 
 Para instalarla en el móvil, abre esa dirección y usa **Añadir a pantalla de inicio** (Safari en iPhone) o **Instalar app** (Chrome en Android).
 
@@ -43,7 +43,7 @@ Sin configurar nada, Ritmo guarda las rutinas y el historial solo en el disposit
 3. **Email y contraseña:** en *Authentication → Sign In / Providers → Email* deja activado el proveedor Email.
    - Si solo la vas a usar tú, puedes desactivar **Confirm email** para que la cuenta funcione al momento, sin email de confirmación.
    - No hace falta editar ninguna plantilla de email: Ritmo usa las que trae Supabase.
-4. **Dirección de la app:** en *Authentication → URL Configuration*, pon en *Site URL* la dirección de GitHub Pages (`https://<usuario>.github.io/ritmo/`) y añádela también en *Redirect URLs*, junto con `http://localhost:8000/` para probar en local. Es adonde llevan los enlaces de confirmar la cuenta y de recuperar la contraseña.
+4. **Dirección de la app:** en *Authentication → URL Configuration*, pon en *Site URL* la dirección de GitHub Pages (`https://agusmadev.github.io/Ritmo/`) y añádela también en *Redirect URLs*, junto con `http://localhost:8000/` para probar en local. Es adonde llevan los enlaces de confirmar la cuenta y de recuperar la contraseña.
 5. **Conecta la app:** con el botón *Connect* del proyecto (o en *Settings → API Keys* e *Integrations → Data API*) copia la *Project URL* y la *publishable key* (o la *anon key*) en [`js/config.js`](js/config.js). Esa clave es pública por diseño: lo que protege los datos son las reglas del paso 2.
 6. Sube `VERSION` en `sw.js`, haz commit y push.
 
@@ -74,7 +74,8 @@ icons/                 Iconos de la app
 
 ## Próximos pasos
 
-- [ ] Publicar en GitHub Pages y probarla instalada en el móvil.
+- [x] Publicar en GitHub Pages: https://agusmadev.github.io/Ritmo/
+- [ ] Probarla instalada en el móvil.
 - [x] Crear el proyecto de Supabase y rellenar `js/config.js`.
-- [ ] Ejecutar `supabase/schema.sql` y configurar la URL de la app en Supabase.
+- [x] Ejecutar `supabase/schema.sql` y configurar la URL de la app en Supabase.
 - [ ] Empaquetarla con [Capacitor](https://capacitorjs.com/) para Google Play y App Store, con notificaciones y sonido con la pantalla bloqueada.
