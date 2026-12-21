@@ -1,6 +1,7 @@
 "use strict";
 /*
  * Sincronización entre dispositivos con Supabase.
+ * Inicio de sesión con email y contraseña (no necesita editar plantillas de email).
  *
  * Ofrece a app.js la misma forma que la base de datos de los artifacts de
  * Claude (collection → doc().set/delete, orderBy().onSnapshot), así el resto
@@ -19,7 +20,7 @@
     del(k) { try { localStorage.removeItem(k); } catch {} },
   };
 
-  let sb = null, uid = null;
+  let sb = null, uid = null, recovering = false;
   const listeners = new Map(); // colección → Set de {field, dir, next}
 
   /* ---------- Copia local y cola de cambios ---------- */
@@ -147,8 +148,7 @@
     const card = $('account');
     if (!card) return;
     card.hidden = false;
-    $('accOut').hidden = state !== 'out' && state !== 'code';
-    $('accCodeRow').hidden = state !== 'code';
+    $('accOut').hidden = state !== 'out';
     $('accIn').hidden = state !== 'in';
     if (state === 'in') { $('accEmail').textContent = email || 'tu cuenta'; updateStatus(); }
   }
@@ -167,6 +167,7 @@
   async function init() {
     if (!configured || window.claude) return null;
     try { await loadLib(); } catch { return null; }
+    recovering = /type=recovery/.test(location.hash + location.search);
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     });
@@ -182,15 +183,25 @@
     }
 
     // Entrar desde el enlace del email en otra pestaña, o cerrar sesión: recargar.
+    // Entrar o cerrar sesión (aquí o desde el enlace de un email): recargar.
+    // Si se viene del enlace de "he olvidado la contraseña", pedir la nueva.
+    let reloadT = null;
     sb.auth.onAuthStateChange((event, s) => {
       const id = s?.user?.id || null;
+      if (event === 'PASSWORD_RECOVERY') {
+        recovering = true; clearTimeout(reloadT);
+        setTimeout(() => { $('accReset').hidden = false; $('accNewPass').focus(); }, 0);
+        return;
+      }
       if ((event === 'SIGNED_IN' && id && id !== uid) || (event === 'SIGNED_OUT' && uid && navigator.onLine)) {
         if (id) ls.set('ritmo.cloud.user', { id, email: s.user.email });
-        setTimeout(() => location.reload(), 50);
+        clearTimeout(reloadT);
+        reloadT = setTimeout(() => { if (!recovering) location.reload(); }, 400);
       }
     });
 
     bindUI();
+    if (recovering) $('accReset').hidden = false;
     if (!uid) { show('out'); return null; }
     show('in', session?.user?.email || known?.email);
 
@@ -205,29 +216,52 @@
     return root;
   }
 
+  const ERR = {
+    'Invalid login credentials': 'Email o contraseña incorrectos.',
+    'Email not confirmed': 'Aún no has confirmado tu email. Busca el email de confirmación y pulsa el enlace; después entra aquí.',
+    'User already registered': 'Ya existe una cuenta con ese email. Pulsa «Entrar».',
+  };
+  const errText = (e) => ERR[e?.message] || (/rate limit/i.test(e?.message || '')
+    ? 'Demasiados intentos o emails seguidos. Espera un rato y vuelve a probar.'
+    : 'No se pudo completar: ' + (e?.message || 'error de conexión'));
+  const here = () => location.origin + location.pathname;
+
   function bindUI() {
-    let email = '';
-    $('accSend').onclick = async () => {
-      email = $('accMail').value.trim();
-      if (!/^\S+@\S+\.\S+$/.test(email)) { msg('Escribe un email válido.'); return; }
-      $('accSend').disabled = true; msg('Enviando…');
-      const { error } = await sb.auth.signInWithOtp({
-        email, options: { emailRedirectTo: location.origin + location.pathname },
-      });
-      $('accSend').disabled = false;
-      if (error) { msg('No se pudo enviar: ' + error.message); return; }
-      show('code'); msg('Te hemos enviado un código a ' + email + '. Escríbelo aquí (o pulsa el enlace del email).');
-      $('accCode').focus();
+    const mail = () => $('accMail').value.trim();
+    const pass = () => $('accPass').value;
+    const busy = (on) => { for (const id of ['accLogin', 'accSignup', 'accForgot']) $(id).disabled = on; };
+
+    $('accForm').onsubmit = async (e) => {
+      e.preventDefault();
+      busy(true); msg('Entrando…');
+      const { error } = await sb.auth.signInWithPassword({ email: mail(), password: pass() });
+      busy(false);
+      msg(error ? errText(error) : '¡Dentro! Cargando tus datos…'); // al entrar, la página se recarga
     };
-    $('accVerify').onclick = async () => {
-      const token = $('accCode').value.replace(/\s/g, '');
-      if (!token) return;
-      $('accVerify').disabled = true; msg('Comprobando…');
-      const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-      $('accVerify').disabled = false;
-      if (error) { msg('Código incorrecto o caducado.'); return; }
-      msg('¡Dentro! Cargando tus datos…');
-      // onAuthStateChange recarga la página.
+    $('accSignup').onclick = async () => {
+      if (!$('accForm').reportValidity()) return;
+      busy(true); msg('Creando la cuenta…');
+      const { data, error } = await sb.auth.signUp({ email: mail(), password: pass(), options: { emailRedirectTo: here() } });
+      busy(false);
+      if (error) msg(errText(error));
+      else if (data.session) msg('¡Cuenta creada! Cargando…');
+      else if (data.user && !data.user.identities?.length) msg(ERR['User already registered']);
+      else msg('Te hemos enviado un email a ' + mail() + ' para confirmar la cuenta. Pulsa el enlace y después entra aquí con tu email y contraseña.');
+    };
+    $('accForgot').onclick = async () => {
+      if (!$('accMail').reportValidity()) return;
+      busy(true);
+      const { error } = await sb.auth.resetPasswordForEmail(mail(), { redirectTo: here() });
+      busy(false);
+      msg(error ? errText(error) : 'Te hemos enviado un email a ' + mail() + ' con un enlace para poner una contraseña nueva.');
+    };
+    $('accReset').onsubmit = async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.updateUser({ password: $('accNewPass').value });
+      if (error) { msg(errText(error)); return; }
+      $('accReset').hidden = true; recovering = false;
+      history.replaceState(null, '', here());
+      msg('Contraseña cambiada. Ya puedes entrar con ella en todos tus dispositivos.');
     };
     $('accLogout').onclick = async () => {
       await flush();

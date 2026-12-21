@@ -72,9 +72,18 @@
     <h2>Tu cuenta</h2>
     <div id="accOut">
       <p class="lead">Inicia sesión para tener tus rutinas y tu historial en todos tus dispositivos.</p>
-      <div class="saverow"><input id="accMail" type="email" autocomplete="email" placeholder="tu@email.com" aria-label="Email"><button id="accSend">Enviar código</button></div>
-      <div class="saverow" id="accCodeRow" hidden><input id="accCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Código del email" aria-label="Código del email"><button id="accVerify">Entrar</button></div>
+      <form id="accForm" class="accform">
+        <div><label for="accMail">Email</label><input id="accMail" type="email" autocomplete="email" required></div>
+        <div><label for="accPass">Contraseña</label><input id="accPass" type="password" autocomplete="current-password" minlength="8" required></div>
+        <div class="accbtns"><button id="accLogin" type="submit" class="primary">Entrar</button><button id="accSignup" type="button">Crear cuenta</button></div>
+        <button id="accForgot" type="button" class="linkbtn">He olvidado la contraseña</button>
+      </form>
     </div>
+    <form id="accReset" class="accform" hidden>
+      <p class="lead">Escribe tu nueva contraseña.</p>
+      <div><label for="accNewPass">Nueva contraseña</label><input id="accNewPass" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="accbtns"><button type="submit" class="primary">Guardar contraseña</button></div>
+    </form>
     <div id="accIn" hidden>
       <p class="lead">Conectado como <b id="accEmail"></b></p>
       <p class="hint" id="accSync"></p>

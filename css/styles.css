@@ -78,7 +78,12 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;
 .saverow button{background:var(--ink);color:var(--bg);flex:none}
 .hint{font-size:13px;color:var(--mute);margin:10px 0 0}
 .lead{margin:0 0 12px}
-#accCodeRow{margin-top:8px}
+.accform{display:grid;gap:10px}
+.accbtns{display:flex;gap:8px;flex-wrap:wrap}
+.accbtns button{flex:1;border:1px solid var(--line);background:var(--bg)}
+.accbtns button.primary{border-color:var(--ink);background:var(--ink)}
+button.primary{background:var(--ink);color:var(--bg)}
+.linkbtn{background:none;padding:0;min-height:44px;color:var(--mute);text-decoration:underline;justify-self:start;font-weight:500}
 #accLogout{margin-top:12px;border:1px solid var(--line);background:var(--bg)}
 [hidden]{display:none!important}
 /* Historial */

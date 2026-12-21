@@ -40,21 +40,18 @@ Sin configurar nada, Ritmo guarda las rutinas y el historial solo en el disposit
 
 1. **Crea un proyecto** en supabase.com.
 2. **Crea la tabla:** en *SQL Editor*, pega el contenido de [`supabase/schema.sql`](supabase/schema.sql) y pulsa *Run*. Crea la tabla `docs` con reglas para que cada persona solo vea sus propios datos.
-3. **Activa el código por email:** en *Authentication → Emails → Magic Link*, añade el código a la plantilla, por ejemplo:
-   ```html
-   <h2>Tu código para Ritmo</h2>
-   <p>Escribe este código en la app: <strong>{{ .Token }}</strong></p>
-   <p>O entra con este enlace: <a href="{{ .ConfirmationURL }}">Entrar en Ritmo</a></p>
-   ```
-   El código es importante: con la app instalada en el móvil, el enlace del email se abre en el navegador y no dentro de la app.
-4. **Dirección de la app:** en *Authentication → URL Configuration*, pon en *Site URL* la dirección de GitHub Pages (`https://<usuario>.github.io/ritmo/`) y añádela también en *Redirect URLs*, junto con `http://localhost:8000/` para probar en local.
+3. **Email y contraseña:** en *Authentication → Sign In / Providers → Email* deja activado el proveedor Email.
+   - Si solo la vas a usar tú, puedes desactivar **Confirm email** para que la cuenta funcione al momento, sin email de confirmación.
+   - No hace falta editar ninguna plantilla de email: Ritmo usa las que trae Supabase.
+4. **Dirección de la app:** en *Authentication → URL Configuration*, pon en *Site URL* la dirección de GitHub Pages (`https://<usuario>.github.io/ritmo/`) y añádela también en *Redirect URLs*, junto con `http://localhost:8000/` para probar en local. Es adonde llevan los enlaces de confirmar la cuenta y de recuperar la contraseña.
 5. **Conecta la app:** en *Project Settings → API* copia la *Project URL* y la *publishable key* (o la *anon key*) en [`js/config.js`](js/config.js). Esa clave es pública por diseño: lo que protege los datos son las reglas del paso 2.
 6. Sube `VERSION` en `sw.js`, haz commit y push.
 
-En la app aparecerá la tarjeta **Tu cuenta**: escribes tu email, recibes un código y entras. Las rutinas y el historial que ya tenías en ese dispositivo se suben a tu cuenta la primera vez.
+En la app aparecerá la tarjeta **Tu cuenta**: creas la cuenta con tu email y una contraseña, y entras con ellas en cada dispositivo. Si la olvidas, «He olvidado la contraseña» te envía un enlace para poner otra. Las rutinas y el historial que ya tenías en ese dispositivo se suben a tu cuenta la primera vez.
 
 **Cómo funciona**
 
+- **Límite de emails:** con el correo que trae Supabase solo se envían unos pocos emails por hora, y solo a direcciones de los miembros de tu organización de Supabase. Para uso personal basta. Si otras personas van a usar la app, configura un servidor de correo propio en *Authentication → Emails → SMTP Settings* (por ejemplo Resend o Brevo, que tienen plan gratuito).
 - Cada cambio se guarda al momento en el dispositivo y se sube en cuanto hay conexión, así que en el gimnasio sin cobertura también funciona. La tarjeta de cuenta indica si quedan cambios pendientes.
 - Los demás dispositivos ven los cambios al momento (en tiempo real) o al volver a abrir la app.
 - Al cerrar sesión se borra la copia local de esa cuenta del dispositivo.
@@ -66,7 +63,7 @@ En la app aparecerá la tarjeta **Tu cuenta**: escribes tu email, recibes un có
 index.html             Página y estructura
 css/styles.css         Estilos (tema claro y oscuro)
 js/app.js              Lógica: secuencia, motor del cronómetro, editor, historial
-js/cloud.js            Sincronización con Supabase (inicio de sesión y cola sin conexión)
+js/cloud.js            Sincronización con Supabase (cuenta con email y contraseña, cola sin conexión)
 js/config.js           Dirección y clave de tu proyecto de Supabase
 js/vendor/             Librería de Supabase (supabase-js 2.119.2)
 supabase/schema.sql    Tabla y reglas de seguridad de la base de datos
