@@ -364,7 +364,7 @@ const SEGC = { work: 'var(--seg-work, var(--work))', rest: 'var(--seg-rest, var(
 /* Malla orgánica: manchas de color en el orden de la sesión, cada una con su forma, giro y deriva.
    Por tramo, una mancha principal a lo largo del anillo y otra de transición, mezclada con el
    tramo siguiente y cruzada en otra dirección, para que no se vea el corte entre colores. */
-const MESHC = { work: 'var(--work)', rest: 'var(--rest)', rrest: 'var(--rrest)', reps: 'var(--reps)', prep: 'var(--seg-prep, var(--line2))' };
+const MESHC = { work: 'var(--work)', rest: 'var(--mesh-rest)', rrest: 'var(--mesh-rrest)', reps: 'var(--reps)', prep: 'var(--seg-prep, var(--line2))' };
 function meshBlobs(s) {
   const tot = s.reduce((a, x) => a + D(x), 0) || 1, R = 43.75; // radio del anillo, en % del dial
   const col = x => MESHC[x.reps ? 'reps' : x.t];
