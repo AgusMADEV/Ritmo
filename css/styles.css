@@ -347,9 +347,9 @@ h2 { font-size: 19px; line-height: 1.2; letter-spacing: -.02em; font-weight: 500
   color-scheme: dark;
 }
 .stage[data-ph=work] { --ph: var(--work); }
-.stage[data-ph=rest] { --ph: var(--rest); }
-.stage[data-ph=rrest] { --ph: var(--rrest); }
-.stage[data-ph=done] { --ph: var(--rrest); }
+.stage[data-ph=rest] { --ph: var(--ph-rest, var(--rest)); }
+.stage[data-ph=rrest] { --ph: var(--ph-rrest, var(--rrest)); }
+.stage[data-ph=done] { --ph: var(--ph-rrest, var(--rrest)); }
 .stage.reps[data-ph=work] { --ph: var(--reps); }
 .glow {
   position: absolute; inset: -20%; pointer-events: none;

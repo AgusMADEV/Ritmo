@@ -182,7 +182,7 @@ function draw() {
     setT($('miniTime'), s.reps ? '×' + s.reps : fmt(Math.ceil(left - 1e-9)));
     $('miniName').textContent = (running ? '' : 'En pausa · ') + (s.t === 'work' || s.t === 'prep' ? s.n : LBL[s.t]);
     $('miniPlay').innerHTML = `<svg><use href="#i-${running ? 'pause' : 'play'}"/></svg>`;
-    $('mini').style.setProperty('--ph', `var(--${s.reps ? 'reps' : s.t === 'prep' ? 'prep' : s.t})`);
+    { const k = s.reps ? 'reps' : s.t === 'prep' ? 'prep' : s.t; $('mini').style.setProperty('--ph', `var(--ph-${k}, var(--${k}))`); }
   }
   $('mini').hidden = stageOpen || !inProgress();
   document.body.classList.toggle('has-mini', !$('mini').hidden);

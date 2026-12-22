@@ -513,3 +513,18 @@
 :root[data-skin=glass][data-mode=light] { --mesh-rest: #ffffff; --mesh-rrest: color-mix(in oklab, #ffffff 40%, var(--rrest)); }
 [data-skin=glass] .legend .lg.rest::before { background: radial-gradient(circle at 35% 30%, #fff, var(--mesh-rest)); box-shadow: inset 0 0 0 1px var(--line2); }
 [data-skin=glass] .legend .lg.rrest::before { background: var(--mesh-rrest); }
+
+/* El descanso también es cristal perlado en el cronómetro y en el mini reproductor */
+:root[data-skin=glass] { --ph-rest: #e6e9f4; --ph-rrest: color-mix(in oklab, #e6e9f4 45%, var(--rrest)); }
+:root[data-skin=glass][data-mode=light] { --ph-rest: #b3bcd9; --ph-rrest: color-mix(in oklab, #b3bcd9 45%, var(--rrest)); }
+/* Botón central perlado: nácar con reflejos irisados e icono oscuro para que se lea */
+[data-skin=glass] .stage:is([data-ph=rest], [data-ph=rrest]) .play {
+  color: #1a1f33; text-shadow: none;
+  background:
+    radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .9), transparent 50%),
+    conic-gradient(from 200deg, #f4f1fb, #fbe9f2, #e8eefc, #e6f6f2, #f4f1fb),
+    var(--ph);
+}
+[data-skin=glass] .stage:is([data-ph=rest], [data-ph=rrest]) .play svg { filter: none; }
+[data-skin=glass] .stage:is([data-ph=rest], [data-ph=rrest]) .play::before { background-image: radial-gradient(rgba(120, 130, 170, .35) 1px, transparent 1.7px); }
+[data-skin=glass][data-mode=light] .stage:is([data-ph=rest], [data-ph=rrest]) .ring { filter: drop-shadow(0 0 6px rgba(100, 112, 160, .55)) drop-shadow(0 1px 1px rgba(60, 70, 110, .25)); }
