@@ -51,6 +51,8 @@ canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block
 .ro .dashes i:first-child { width: 28px; }
 .ro .meta { font-size: 12.5px; color: var(--dim); }
 body[data-k=onda] { --ro-top: 30%; }
+@media (min-aspect-ratio: 1/1) { body[data-k=reloj] .ro { left: 63%; justify-items: start; text-align: left; translate: 0 -50%; } }
+@media (max-aspect-ratio: 1/1) { body[data-k=reloj] { --ro-top: 19%; } }
 @media (max-width: 480px) { .ro .clock { font-size: 46px; } .ro .ph { font-size: 11px; } .ro .name { font-size: 15px; } .ro .dashes { margin: 8px 0 6px; } .ro .meta { font-size: 11px; } body[data-k=onda] { --ro-top: 34%; } }
 
 /* Controles de la simulación */
@@ -69,7 +71,7 @@ body[data-k=onda] { --ro-top: 30%; }
 <div class="vig"></div>
 
 <nav class="bar" aria-label="Diseños">
-  <button data-k="anillo">Anillo</button><button data-k="trebol">Trébol</button><button data-k="orbitas">Órbitas</button><button data-k="onda">Onda</button><button data-k="perlas">Perlas</button>
+  <button data-k="anillo">Anillo</button><button data-k="trebol">Trébol</button><button data-k="orbitas">Órbitas</button><button data-k="onda">Onda</button><button data-k="perlas">Perlas</button><button data-k="reloj">Reloj de arena</button>
   <span class="sep"></span>
   <button id="palBtn" aria-label="Cambiar paleta">Paleta: Ritmo</button>
 </nav>
@@ -327,6 +329,96 @@ function pearls() {
   const g = new T.Group(); g.add(mesh); g.userData.u = per; return g;
 }
 
+/* Reloj de arena: arriba queda la sesión por hacer en capas (lo próximo junto al cuello), abajo se acumula lo hecho */
+const HG_Y = 1.62, HG_HT = 1.48, HG_HB = 1.48, HG_IN = .86;
+const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const prof = y => { const t = Math.min(1, Math.abs(y) / HG_Y); return .075 * (1 - sm(.8, 1, t)) + .86 * Math.pow(Math.sin(Math.PI * t), .6) * sm(.03, .6, t); };
+const HG_FVS = /* glsl */`
+uniform float uMode,uLevel,uCapR,uTime,uAgit;
+varying float vY; varying vec2 vQ; varying vec3 vN; varying vec3 vV;
+${NOISE}
+void main(){
+  vec3 p=position; vec3 nrm=normal;
+  if(uMode>.5&&uMode<1.5){
+    p=vec3(position.x*uCapR,uLevel,-position.y*uCapR);
+    p.y+=snoise(vec3(p.xz*3.,uTime*(.3+1.5*uAgit)))*.035*(.12+uAgit)*smoothstep(1.,.5,length(position.xy));
+    nrm=vec3(0.,1.,0.);
+  }
+  if(uMode>1.5){
+    float y=mix(uLevel,.06,position.y+.5);
+    float wob=snoise(vec3(y*6.,uTime*3.,0.))*.012*(.3+uAgit);
+    p=vec3(position.x*uCapR+wob,y,position.z*uCapR); nrm=normalize(vec3(position.x,0.,position.z));
+  }
+  vY=p.y; vQ=p.xz*2.2+vec2(0.,p.y);
+  vN=normalize(normalMatrix*nrm);
+  vec4 mv=modelViewMatrix*vec4(p,1.); vV=-mv.xyz;
+  gl_Position=projectionMatrix*mv;
+}`;
+const HG_FFS = /* glsl */`
+uniform float uMode,uCapS,uHt,uHb;
+varying float vY; varying vec2 vQ; varying vec3 vN; varying vec3 vV;
+${NOISE}
+${SESSION}
+void main(){
+  float s;
+  if(uMode>.5) s=uCapS;
+  else if(vY>=0.){ s=uProg+vY/uHt; if(s>1.) discard; }
+  else { s=(vY+uHb)/uHb; if(s>uProg) discard; }
+  s+=snoise(vec3(vQ*1.5,uTime*(.05+.4*uAgit)))*.012*(.3+uAgit);
+  vec3 c=sessionColor(clamp(s,0.,1.),vQ);
+  vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 V=normalize(vV);
+  float ndv=abs(dot(N,V));
+  c*=.3+.62*pow(ndv,.7)+(uMode>.5&&uMode<1.5?.15:0.);
+  c+=pow(max(dot(reflect(-V,N),normalize(vec3(-.4,.7,.6))),0.),36.)*.25;
+  gl_FragColor=vec4(c,1.);
+}`;
+const HG_GVS = /* glsl */`
+varying float vY; varying vec3 vN; varying vec3 vV;
+void main(){ vY=position.y; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=-mv.xyz; gl_Position=projectionMatrix*mv; }`;
+const HG_GFS = /* glsl */`
+uniform sampler2D uSeg; uniform float uTime,uProg,uHt,uHb;
+varying float vY; varying vec3 vN; varying vec3 vV;
+float sAt(float y){ return y>=0.?uProg+y/uHt:(y+uHb)/uHb; }
+float ok(float y){ return y>=0.?step(uProg+y/uHt,1.):step((y+uHb)/uHb,uProg); }
+void main(){
+  vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 V=normalize(vV);
+  float ndv=abs(dot(N,V)); float fr=pow(1.-ndv,2.3);
+  vec3 irid=.5+.5*cos(6.2831*(fr*1.2+vY*.35+uTime*.025+vec3(0.,.33,.67)));
+  vec3 tint=mix(vec3(.9,.95,1.),irid,.5);
+  vec3 R=reflect(-V,N);
+  float sp=pow(max(dot(R,normalize(vec3(-.5,.8,.55))),0.),90.)*1.5+pow(max(dot(R,normalize(vec3(.7,-.35,.6))),0.),24.)*.22;
+  float front=gl_FrontFacing?1.:0.;
+  float band=smoothstep(.35,.5,N.x)*smoothstep(.97,.85,N.x)*front;
+  float w=.006;
+  float a=texture2D(uSeg,vec2(clamp(sAt(vY-w),0.,1.),.5)).a, b=texture2D(uSeg,vec2(clamp(sAt(vY+w),0.,1.),.5)).a;
+  float tick=step(.001,abs(a-b))*ok(vY)*band;
+  float grad=smoothstep(.012,.0,abs(fract(vY/.12+.5)-.5)*.12)*band*smoothstep(.55,.75,N.x)*.35;
+  float line=max(tick,grad);
+  vec3 col=tint*fr*(gl_FrontFacing?.55:.22)+sp*(gl_FrontFacing?1.:.25)+vec3(line*.7);
+  gl_FragColor=vec4(col,clamp(.04+fr*.22+line*.3,0.,1.));
+}`;
+function hourglass() {
+  const outer = [], inner = [];
+  for (let i = 0; i <= 200; i++) { const y = -HG_Y + i / 200 * 2 * HG_Y; outer.push(new T.Vector2(prof(y), y)); }
+  inner.push(new T.Vector2(0, -HG_HB));
+  for (let i = 0; i <= 200; i++) { const y = -HG_HB + i / 200 * (HG_HB + HG_HT); inner.push(new T.Vector2(prof(y) * HG_IN, y)); }
+  inner.push(new T.Vector2(0, HG_HT));
+  const shared = { uHt: { value: HG_HT }, uHb: { value: HG_HB } };
+  const fm = (mode, geo) => {
+    const per = { uMode: { value: mode }, uCapS: { value: 1 }, uLevel: { value: 0 }, uCapR: { value: 1 } };
+    const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: { ...G, ...shared, ...per }, vertexShader: HG_FVS, fragmentShader: HG_FFS, side: T.DoubleSide }));
+    m.frustumCulled = false; m.userData.u = per; return m;
+  };
+  const body = fm(0, new T.LatheGeometry(inner, 96)), top = fm(1, new T.CircleGeometry(1, 64)), bot = fm(1, new T.CircleGeometry(1, 64));
+  const stream = fm(2, new T.CylinderGeometry(1, 1, 1, 12, 40, true));
+  const gm = new T.ShaderMaterial({ uniforms: { ...G, ...shared }, vertexShader: HG_GVS, fragmentShader: HG_GFS, side: T.DoubleSide, transparent: true, depthWrite: false });
+  gm.blending = T.CustomBlending; gm.blendSrc = T.OneFactor; gm.blendDst = T.OneMinusSrcAlphaFactor; gm.premultipliedAlpha = true;
+  const glass = new T.Mesh(new T.LatheGeometry(outer, 96), gm); glass.renderOrder = 2;
+  const g = new T.Group(); g.add(body, top, bot, stream, glass);
+  g.userData = { top, bot, stream };
+  return g;
+}
+
 /* ---------------- Diseños ---------------- */
 const TILTS = [[.0, .0], [.42, -.38], [-.36, .44], [.2, .5]];
 const D = {
@@ -364,6 +456,21 @@ const D = {
     update(r, k, dt) { const u = this.g.userData.u; u.uTwist.value += (1.2 + (r - 1) * 1.4 - u.uTwist.value) * k; u.uSpin.value += dt * (.04 + .3 * G.uAgit.value); },
   },
 };
+D.reloj = {
+  note: '<b>Reloj de arena</b> · arriba queda la sesión por hacer en capas (lo próximo junto al cuello); abajo cae lo hecho, ya sin color. Las marcas del cristal son los cambios de tramo y bajan con el tiempo. Cada ronda le da la vuelta.',
+  make() { const g = hourglass(); this.g = g; this.wrap = new T.Group(); this.wrap.add(g); return this.wrap; },
+  update(r, k) {
+    const p = G.uProg.value, { top, bot, stream } = this.g.userData;
+    const lt = HG_HT * (1 - p), lb = -HG_HB + p * HG_HB;
+    top.userData.u.uLevel.value = lt; top.userData.u.uCapR.value = prof(lt) * HG_IN; top.userData.u.uCapS.value = 1; top.visible = p < .999;
+    bot.userData.u.uLevel.value = lb; bot.userData.u.uCapR.value = prof(lb) * HG_IN; bot.userData.u.uCapS.value = Math.max(0, p - .03); bot.visible = p > .001;
+    stream.userData.u.uLevel.value = lb; stream.userData.u.uCapR.value = .018 + .012 * G.uAgit.value; stream.userData.u.uCapS.value = Math.min(1, p + .003);
+    const rz = (r - 1) * Math.PI * 2; if (this.first !== this.g) { this.first = this.g; this.g.rotation.z = rz; }
+    this.g.rotation.z += (rz - this.g.rotation.z) * k * .8;
+    const wide = innerWidth / innerHeight >= 1;
+    this.wrap.position.set(wide ? -1.05 : 0, wide ? .1 : -.42, 0);
+  },
+};
 let kind = 'anillo', cur3 = null;
 function show(k) {
   kind = k; if (cur3) { root.remove(cur3); cur3.traverse(o => o.material?.dispose()); }
@@ -379,7 +486,7 @@ function show(k) {
 function resize() {
   const w = innerWidth, h = innerHeight, a = w / h; camera.aspect = a;
   const need = kind === 'onda' ? 4.95 : 4.05, fit = 2 * Math.tan(T.MathUtils.degToRad(17.5));
-  camera.position.set(0, 0, Math.max(kind === 'onda' ? 7.2 : 6.6, need / (fit * a)));
+  camera.position.set(0, 0, kind === 'reloj' ? Math.max(4.05 / fit, (a >= 1 ? 5.6 : 2.6) / (fit * a)) : Math.max(kind === 'onda' ? 7.2 : 6.6, need / (fit * a)));
   camera.updateProjectionMatrix(); renderer.setSize(w, h, false); composer.setSize(w, h);
 }
 addEventListener('resize', resize);
