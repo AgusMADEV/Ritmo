@@ -443,8 +443,8 @@
 [data-skin=glass][data-mode=light] .hd-time { text-shadow: none; }
 
 /* ---------- Anillo de la sesión fundido ----------
-   Un color por tramo, en el orden de la sesión, que se funde con el siguiente.
-   Dos capas: un halo muy desenfocado y un núcleo suave. */
+   Un color por tramo, en el orden de la sesión, que se funde con el siguiente
+   dentro de un anillo de borde nítido. */
 @property --sweep { syntax: '<angle>'; inherits: true; initial-value: 360deg; }
 :root[data-skin=glass] { --seg-prep: rgba(232, 235, 246, .55); }
 :root[data-skin=glass][data-mode=light] { --seg-prep: rgba(135, 144, 176, .55); }
@@ -458,11 +458,12 @@
   mask: var(--ring), conic-gradient(#000 var(--sweep), transparent 0);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
-[data-skin=glass] .fuse .glow { filter: blur(14px) saturate(1.3); opacity: .75; }
-[data-skin=glass] .fuse .glow i { --ring: radial-gradient(closest-side, transparent 78%, #000 84%, #000 92%, transparent 98%); }
-[data-skin=glass] .fuse .core { filter: blur(2.5px) saturate(1.15); }
-[data-skin=glass] .fuse .core i { --ring: radial-gradient(closest-side, transparent 84.5%, #000 86%, #000 90%, transparent 91.5%); }
-[data-skin=glass][data-mode=light] .fuse .glow { opacity: .55; }
+/* Borde nítido; solo el color de dentro está desenfocado (el filtro se aplica antes que la máscara) */
+[data-skin=glass] .fuse .glow { display: none; }
+[data-skin=glass] .fuse .core i {
+  filter: blur(7px) saturate(1.2);
+  --ring: radial-gradient(closest-side, transparent 84%, #000 84.4%, #000 91.6%, transparent 92%);
+}
 [data-skin=glass] .fuse.draw { animation: sweep 1.1s var(--ease) both; }
 @keyframes sweep { from { --sweep: 0deg; } to { --sweep: 360deg; } }
 
