@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<title>Ritmo · laboratorio del dial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@100,500..900&display=swap&text=0123456789%2B" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Laboratorio del dial de la portada (el resumen de la sesión antes de empezar).
+   Página de pruebas, independiente de la app.
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #07080d; --ink: #f5f6fa; --mute: rgba(232, 236, 250, .64); --dim: rgba(232, 236, 250, .4);
+  --line: rgba(255, 255, 255, .09); --line2: rgba(255, 255, 255, .16);
+  --work: #ff7f5c; --reps: #ff7fbf; --rest: #e6e9f4; --rrest: color-mix(in oklab, #e6e9f4 45%, #7fe6cf); --prep: #8f98b8;
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .035) 55%, rgba(255, 255, 255, .06));
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07);
+  --lift: 0 30px 60px -30px rgba(0, 0, 0, .7);
+  --base-veil: rgba(7, 8, 13, .45);
+  --face: radial-gradient(circle at 50% 35%, #161a2a, #07080e 72%);
+  --face-ink: #fff; --tick: rgba(255, 255, 255, .28); --tick2: rgba(255, 255, 255, .6);
+  --au1: rgba(75, 141, 255, .32); --au2: rgba(255, 110, 190, .22); --au3: rgba(255, 122, 69, .22); --au4: rgba(69, 224, 196, .18);
+  --ease: cubic-bezier(.65, 0, .35, 1);
+}
+:root[data-mode=light] {
+  color-scheme: light;
+  --bg: #e8ecf4; --ink: #0e1222; --mute: rgba(14, 18, 34, .62); --dim: rgba(14, 18, 34, .4);
+  --line: rgba(20, 26, 50, .08); --line2: rgba(20, 26, 50, .14);
+  --work: #ff6f45; --reps: #ef5fa8; --rest: #ffffff; --rrest: color-mix(in oklab, #ffffff 40%, #1fb998); --prep: #9aa3c0;
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .5) 55%, rgba(255, 255, 255, .66));
+  --edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .7);
+  --lift: 0 30px 60px -30px rgba(40, 52, 100, .3);
+  --base-veil: rgba(255, 255, 255, .4);
+  --face: radial-gradient(circle at 50% 35%, #ffffff, #e6e9f4 75%);
+  --face-ink: #0e1222; --tick: rgba(14, 18, 34, .25); --tick2: rgba(14, 18, 34, .55);
+  --au1: rgba(90, 150, 255, .45); --au2: rgba(255, 130, 200, .38); --au3: rgba(255, 160, 100, .34); --au4: rgba(70, 220, 190, .34);
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 16px/1.45 Geist, ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: -15%; z-index: -2; filter: blur(40px);
+  background: radial-gradient(38% 32% at 18% 12%, var(--au1), transparent 70%), radial-gradient(34% 30% at 88% 22%, var(--au2), transparent 70%),
+    radial-gradient(40% 34% at 70% 78%, var(--au3), transparent 70%), radial-gradient(36% 30% at 12% 82%, var(--au4), transparent 70%); }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.num { font-family: Doto, Geist, monospace; font-weight: 700; font-variation-settings: 'ROND' 100; letter-spacing: -.01em; }
+.col { display: inline-block; width: .3em; height: .7em; vertical-align: baseline; overflow: hidden; text-shadow: none; -webkit-text-fill-color: transparent;
+  background: radial-gradient(circle at 50% 28%, currentColor .045em, transparent .055em), radial-gradient(circle at 50% 86%, currentColor .045em, transparent .055em); }
+
+/* ---------- Barra ---------- */
+.bar { position: sticky; top: 0; z-index: 10; display: grid; gap: 8px; justify-items: center; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; }
+.pills { display: flex; gap: 4px; padding: 5px; border-radius: 999px; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  background: var(--glass); box-shadow: var(--edge), var(--lift); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); }
+.pills::-webkit-scrollbar { display: none; }
+.pills button { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--mute); transition: background .25s, color .25s; }
+.pills button[aria-pressed=true] { color: #fff; background: radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .38), transparent 50%), linear-gradient(140deg, #57d9c6, #2a9d8c); }
+.pills.small button { height: 30px; font-size: 13px; }
+.pills.small button[aria-pressed=true] { color: var(--bg); background: var(--ink); }
+
+/* ---------- Tarjeta (réplica de la portada) ---------- */
+main { width: min(1180px, 100% - 32px); margin: 10px auto 40px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 28px; align-items: center; padding: clamp(22px, 4vw, 44px); border-radius: 40px;
+  background: var(--glass); box-shadow: var(--edge), var(--lift); backdrop-filter: blur(28px) saturate(1.7); -webkit-backdrop-filter: blur(28px) saturate(1.7); }
+.kicker { color: var(--mute); font-size: 14px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #4fd6c4; box-shadow: 0 0 12px #4fd6c4; }
+h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.02; letter-spacing: -.05em; font-weight: 500; margin: 0; }
+.sub { color: var(--mute); margin: 8px 0 0; font-size: 17px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 26px 0 0; }
+.stats div { display: grid; } .stats dt { color: var(--dim); font-size: 13px; order: 2; } .stats dd { margin: 0; font-size: 30px; }
+.cta { margin-top: 30px; display: inline-flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 30px 0 24px; border-radius: 999px; font-size: 17px; font-weight: 600; color: #fff;
+  background: linear-gradient(100deg, #45e0c4, #4b8dff 58%, #8f73ff); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 14px 40px -10px rgba(75, 141, 255, .75); }
+.cta svg { width: 20px; height: 20px; }
+.desc { margin: 18px 4px 0; color: var(--mute); font-size: 14px; text-align: center; }
+.desc b { color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 8px; border-radius: 30px; }
+  .slot { order: -1; }
+  .cta { width: 100%; justify-content: center; }
+}
+
+/* ---------- Dial ---------- */
+.slot { justify-self: center; width: min(100%, 400px); }
+.dial { position: relative; width: 100%; aspect-ratio: 1; animation: dialIn .8s var(--ease) both; }
+@keyframes dialIn { from { opacity: 0; transform: scale(.94) rotate(-8deg); filter: blur(10px); } }
+.dial > * { position: absolute; }
+.fill { inset: 0; }
+.center { inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; }
+.big { font-size: clamp(48px, 8.5vw, 70px); line-height: 1; color: var(--face-ink); }
+.lbl { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-top: 8px; }
+
+/* Malla reutilizable: capa con máscara de anillo, desenfoque dentro, borde nítido */
+.mesh { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; filter: blur(var(--mb, 7px)) saturate(1.2);
+  background: linear-gradient(var(--base-veil), var(--base-veil)), var(--cg); }
+.mesh.ring { -webkit-mask: radial-gradient(closest-side, transparent var(--in), #000 calc(var(--in) + .4%), #000 calc(var(--out) - .4%), transparent var(--out));
+  mask: radial-gradient(closest-side, transparent var(--in), #000 calc(var(--in) + .4%), #000 calc(var(--out) - .4%), transparent var(--out)); }
+.mesh em { position: absolute; translate: -50% -50%; background: radial-gradient(closest-side, var(--c), color-mix(in oklab, var(--c) 55%, transparent) 60%, transparent);
+  animation: drift 12s ease-in-out infinite alternate; }
+@keyframes drift { 0% { transform: translateX(calc(var(--dx) * -1)) rotate(calc(var(--dr) * -1)) scale(.92); } 100% { transform: translateX(var(--dx)) rotate(var(--dr)) scale(1.12); } }
+.ticks { border-radius: 50%; background: repeating-conic-gradient(var(--tick) 0 .4deg, transparent .4deg 6deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - var(--tl, 6%)), #000 calc(100% - var(--tl, 6%) + .5%)); mask: radial-gradient(closest-side, transparent calc(100% - var(--tl, 6%)), #000 calc(100% - var(--tl, 6%) + .5%)); }
+
+/* 0 · Actual */
+.k0 .orb { inset: 15%; border-radius: 50%; background: var(--face); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 10px 30px -10px rgba(255, 255, 255, .3); }
+
+/* A · Bisel (cronógrafo) */
+.kA .bezel-sh { inset: 0; border-radius: 50%; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.kA .gloss { inset: 0; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 200deg, transparent, rgba(255, 255, 255, .22) 30deg, transparent 70deg, transparent 180deg, rgba(255, 255, 255, .12) 220deg, transparent 260deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 79%, #000 79.4%, #000 99.6%, transparent 100%); mask: radial-gradient(closest-side, transparent 79%, #000 79.4%, #000 99.6%, transparent 100%); }
+.kA .nums { inset: 0; pointer-events: none; }
+.kA .nums span { position: absolute; translate: -50% -50%; font-size: clamp(10px, 1.6vw, 13px); font-weight: 600; letter-spacing: .02em; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+.kA .face { inset: 18.5%; border-radius: 50%; background: var(--face);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .12), inset 0 -20px 40px -20px rgba(0, 0, 0, .5), 0 0 0 6px color-mix(in srgb, var(--bg) 70%, transparent); }
+.kA .face::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 255, 255, .025) 0 1deg, transparent 1deg 2deg); }
+.kA .ftick { inset: 20%; --tl: 4%; background: repeating-conic-gradient(var(--tick2) 0 .5deg, transparent .5deg 30deg), repeating-conic-gradient(var(--tick) 0 .35deg, transparent .35deg 6deg); }
+.kA .center { inset: 18.5% 18.5% 30%; }
+.kA .big { font-size: clamp(40px, 7vw, 58px); }
+.kA .subs { position: absolute; left: 0; right: 0; bottom: 24.5%; display: flex; justify-content: center; gap: 12%; }
+.kA .subdial { width: 15%; aspect-ratio: 1; position: relative; }
+.kA .subdial svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
+.kA .subdial circle { fill: none; stroke-width: 3; }
+.kA .subdial .t { stroke: var(--line2); }
+.kA .subdial span { position: absolute; left: 50%; top: 115%; translate: -50% 0; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.kA .subdial b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--face-ink); }
+.kA .kA-top { position: absolute; left: 0; right: 0; top: 27%; text-align: center; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
+
+/* B · Iris */
+.kB .mesh { --mb: 8px; -webkit-mask: radial-gradient(closest-side, #000 99.6%, transparent 100%); mask: radial-gradient(closest-side, #000 99.6%, transparent 100%); }
+.kB .veil { inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 92%, transparent) 30%, color-mix(in srgb, var(--bg) 35%, transparent) 52%, transparent 75%, color-mix(in srgb, var(--bg) 25%, transparent) 100%); }
+.kB .fibers { inset: 0; border-radius: 50%; opacity: .35; mix-blend-mode: overlay;
+  background: repeating-conic-gradient(rgba(255, 255, 255, .5) 0 .3deg, transparent .3deg 2.2deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 34%, #000 60%, transparent 98%); mask: radial-gradient(closest-side, transparent 34%, #000 60%, transparent 98%); }
+.kB .dome { inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(55% 35% at 38% 14%, rgba(255, 255, 255, .45), transparent 70%), radial-gradient(circle, transparent 66%, rgba(255, 255, 255, .08) 86%, rgba(255, 255, 255, .22) 99%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), inset 0 -24px 50px -20px rgba(0, 0, 0, .45), 0 30px 70px -26px rgba(0, 0, 0, .65); }
+.kB .pupil { inset: 31%; border-radius: 50%; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.kB .big { font-size: clamp(34px, 6vw, 50px); }
+.kB .lbl { font-size: 10px; margin-top: 4px; }
+
+/* C · Cápsulas */
+.kC .rim { inset: 0; }
+.kC .mesh { --mb: 5px; }
+.kC .face { inset: 21%; border-radius: 50%; background: var(--face); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(255, 255, 255, .06), 0 20px 50px -20px rgba(0, 0, 0, .6); }
+.kC .gl { inset: 0; pointer-events: none; }
+.kC .center .meta { margin-top: 10px; font-size: 13px; color: var(--mute); }
+
+/* D · Espectro */
+.kD .mesh { --mb: 4px; }
+.kD .core { inset: 31%; border-radius: 50%; background: var(--face); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 60px -10px color-mix(in srgb, var(--work) 40%, transparent); }
+.kD .big { font-size: clamp(34px, 6vw, 50px); }
+.kD .lbl { font-size: 10px; margin-top: 4px; }
+
+/* E · Halo */
+.kE .aura { inset: -4%; }
+.kE .aura .mesh { --mb: 26px; opacity: .9; }
+.kE .hair { inset: 0; }
+.kE .hair circle { fill: none; }
+.kE .big { font-family: Geist, sans-serif; font-weight: 150; font-size: clamp(64px, 11vw, 96px); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.kE .meta { margin-top: 12px; font-size: 13px; color: var(--mute); letter-spacing: .01em; }
+.kE .lbl { margin-top: 0; margin-bottom: 6px; }
+.kE .face { inset: 10%; border-radius: 50%; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--edge); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <nav class="pills" id="kinds" aria-label="Diseños del dial">
+    <button data-k="0">Actual</button><button data-k="A">A · Bisel</button><button data-k="B">B · Iris</button><button data-k="C">C · Cápsulas</button><button data-k="D">D · Espectro</button><button data-k="E">E · Halo</button>
+  </nav>
+  <nav class="pills small" id="presets" aria-label="Rutinas"></nav>
+</div>
+<main>
+  <section class="hero">
+    <div>
+      <p class="kicker">Sesión de hoy</p>
+      <h1 id="title"></h1>
+      <p class="sub" id="subt"></p>
+      <dl class="stats"><div><dt>Total</dt><dd class="num" id="sT"></dd></div><div><dt>Trabajo</dt><dd class="num" id="sW"></dd></div><div><dt>Descanso</dt><dd class="num" id="sR"></dd></div></dl>
+      <button class="cta"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>Empezar</button>
+    </div>
+    <div class="slot" id="slot"></div>
+  </section>
+  <p class="desc" id="desc"></p>
+</main>
+
+<script>
+const PRESETS = {
+  'Circuito HIIT': { prep: 10, rounds: 3, rrest: 60, ex: [{ n: 'Sentadillas', w: 40, r: 20 }, { n: 'Flexiones', w: 40, r: 20 }, { n: 'Zancadas', w: 40, r: 20 }, { n: 'Plancha', w: 40, r: 20 }] },
+  'Tabata': { prep: 10, rounds: 8, rrest: 0, ex: [{ n: 'Burpees', w: 20, r: 10 }] },
+  'EMOM 10': { prep: 10, rounds: 10, rrest: 0, ex: [{ n: 'Cada minuto', w: 60, r: 0 }] },
+  'Fuerza 5×5': { prep: 10, rounds: 5, rrest: 0, ex: [{ n: 'Sentadilla', m: 'r', reps: 5, w: 45, r: 120 }, { n: 'Press banca', m: 'r', reps: 5, w: 45, r: 120 }] },
+  'Mixto': { prep: 10, rounds: 3, rrest: 60, ex: [{ n: 'Dominadas', m: 'r', reps: 8, w: 40, r: 30 }, { n: 'Comba', w: 60, r: 20 }, { n: 'Fondos', m: 'r', reps: 12, w: 40, r: 30 }, { n: 'Plancha', w: 45, r: 15 }] },
+};
+function build(r) {
+  const s = [];
+  if (r.prep > 0) s.push({ t: 'prep', d: r.prep });
+  for (let k = 1; k <= r.rounds; k++) r.ex.forEach((e, i) => {
+    s.push(e.m === 'r' ? { t: 'reps', d: 30, reps: e.reps, r: k } : { t: 'work', d: e.w, r: k });
+    const lastEx = i === r.ex.length - 1, lastR = k === r.rounds;
+    if (lastEx && lastR) return;
+    if (lastEx && r.rrest > 0) s.push({ t: 'rrest', d: r.rrest, r: k });
+    else if (e.r > 0) s.push({ t: 'rest', d: e.r, r: k });
+  });
+  return s;
+}
+const C = { work: 'var(--work)', reps: 'var(--reps)', rest: 'var(--rest)', rrest: 'var(--rrest)', prep: 'var(--prep)' };
+const fmt = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const tm = s => s.replace(/:/g, '<span class="col">:</span>');
+const $ = q => document.querySelector(q);
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+const blob = (x, y, w, h, rot, c, rnd) => {
+  const shape = [0, 0, 0, 0].map(() => 35 + Math.round(rnd() * 30) + '%').join(' ');
+  return `<em style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${w.toFixed(1)}%;height:${h.toFixed(1)}%;rotate:${rot.toFixed(1)}deg;border-radius:${shape};--c:${c};animation-duration:${(8 + rnd() * 10).toFixed(1)}s;animation-delay:-${(rnd() * 10).toFixed(1)}s;--dx:${((rnd() - .5) * 36).toFixed(0)}%;--dr:${((rnd() - .5) * 60).toFixed(0)}deg"></em>`;
+};
+// Malla en anillo: R = radio del centro de la banda (% del lado), th = grosor (%)
+function ringMesh(segs, R, th, seed = 7) {
+  const rnd = rng(seed); let off = 0;
+  return segs.map((s, i) => {
+    const mid = (off + s.f / 2) * 2 * Math.PI, end = (off + s.f) * 2 * Math.PI; off += s.f;
+    const arc = s.f * 2 * Math.PI * R, nx = segs[(i + 1) % segs.length], deg = mid * 180 / Math.PI;
+    const at = (a, rr) => [50 + rr * Math.sin(a), 50 - rr * Math.cos(a)];
+    const [x, y] = at(mid, R + (rnd() - .5) * th * .6), [x2, y2] = at(end, R + (rnd() - .5) * th * .8);
+    return blob(x, y, Math.min(80, Math.max(th, arc * (1.4 + rnd() * .5))), th * (1.6 + rnd()), deg + 90 + (rnd() - .5) * 50, s.c, rnd)
+      + blob(x2, y2, th * (1 + rnd()), th * (1.4 + rnd()), deg + (rnd() - .5) * 120, `color-mix(in oklab, ${s.c}, ${nx.c})`, rnd);
+  }).join('');
+}
+function stops(segs) {
+  let off = 0; const m = segs.map(s => { const v = (off + s.f / 2) * 100; off += s.f; return `${s.c} ${v.toFixed(2)}%`; });
+  return [`${segs[0].c} 0%`, ...m, `${segs[segs.length - 1].c} 100%`].join(', ');
+}
+const meshDiv = (segs, R, th, cls = 'ring', extra = '') => `<div class="mesh ${cls}" style="--cg:conic-gradient(in oklab, ${stops(segs)});${extra}">${ringMesh(segs, R, th)}</div>`;
+const svgURI = svg => `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;
+const arcPath = (r, a0, a1) => { // ángulos en vueltas (0 = arriba, sentido horario)
+  const p = a => [100 + r * Math.sin(a * 2 * Math.PI), 100 - r * Math.cos(a * 2 * Math.PI)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > .5 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+
+/* ---------- Diseños ---------- */
+const K = {
+  '0': { d: '<b>Actual</b> · el anillo de malla con marcas finas y el orbe neutro, como está ahora', html(seg, t) {
+    return meshDiv(seg, 43.75, 5, 'ring', '--in:82.5%;--out:92.5%') + `<div class="ticks fill" style="inset:9.5%;--tl:7%"></div><div class="orb"></div>`
+      + `<div class="center"><span class="big num">${tm(fmt(t.all))}</span><span class="lbl">duración</span></div>`; } },
+  A: { d: '<b>Bisel</b> · cronógrafo de lujo: la malla es el bisel con los minutos grabados; esfera cepillada con dos subesferas de trabajo y descanso', html(seg, t, s) {
+    const tot = t.all, step = [1, 2, 5, 10, 15].find(x => tot / 60 / x <= 12) || 20, n = Math.floor(tot / 60 / step);
+    let nums = '';
+    for (let i = 0; i <= n; i++) { const m = i * step, a = m * 60 / tot; if (i && a > .97) continue; nums += `<span style="left:${50 + 44.5 * Math.sin(a * 2 * Math.PI)}%;top:${50 - 44.5 * Math.cos(a * 2 * Math.PI)}%">${m}</span>`; }
+    const sub = (f, c, lab, val) => `<div class="subdial"><svg viewBox="0 0 40 40"><circle class="t" cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" stroke="${c}" stroke-linecap="round" stroke-dasharray="${(f * 100).toFixed(1)} 100" style="filter:drop-shadow(0 0 3px ${c})"/></svg><b>${val}</b><span>${lab}</span></div>`;
+    return `<div class="bezel-sh"></div>` + meshDiv(seg, 44.5, 10, 'ring', '--in:79.2%;--out:100%;--mb:8px') + `<div class="gloss"></div><div class="nums">${nums}</div>`
+      + `<div class="face"></div><div class="ticks ftick"></div><div class="kA-top">Ritmo</div>`
+      + `<div class="center"><span class="big num">${tm(fmt(tot))}</span><span class="lbl">duración</span></div>`
+      + `<div class="subs">${sub(t.w / tot, 'var(--work)', 'Trabajo', Math.round(t.w / tot * 100) + '%')}${sub(t.r / tot, 'var(--rest)', 'Descanso', Math.round(t.r / tot * 100) + '%')}</div>`; } },
+  B: { d: '<b>Iris</b> · toda la esfera es la malla de la sesión, como un iris de color bajo una cúpula de cristal; el tiempo, en la pupila', html(seg, t) {
+    const rnd = rng(5); let off = 0, bl = '';
+    seg.forEach((s, i) => { const mid = (off + s.f / 2) * 2 * Math.PI; off += s.f; const nx = seg[(i + 1) % seg.length];
+      for (const rr of [22, 36]) bl += blob(50 + rr * Math.sin(mid), 50 - rr * Math.cos(mid), Math.max(12, s.f * 2 * Math.PI * rr * 1.5), 22 + rnd() * 14, mid * 180 / Math.PI + 90 + (rnd() - .5) * 70, rr === 22 ? `color-mix(in oklab, ${s.c}, ${nx.c} 30%)` : s.c, rnd); });
+    return `<div class="mesh" style="--cg:conic-gradient(in oklab, ${stops(seg)})">${bl}</div><div class="fibers"></div><div class="veil"></div><div class="pupil"></div><div class="dome"></div>`
+      + `<div class="center"><span class="big num">${tm(fmt(t.all))}</span><span class="lbl">duración</span></div>`; } },
+  C: { d: '<b>Cápsulas</b> · cada tramo es una cápsula de cristal en su sitio del anillo, rellena de la malla; se lee el orden de un vistazo', html(seg, t, s, name) {
+    const R = 86, W = 12, gap = .0075; let off = 0, caps = '', rims = '', gl = '';
+    seg.forEach(x => { const a0 = off + gap + Math.min(x.f / 3, .002), a1 = off + x.f - gap - Math.min(x.f / 3, .002); off += x.f;
+      const span = Math.max(a1 - a0, .0005), b = a0 + span;
+      caps += `<path d="${arcPath(R, a0, b)}" stroke="#000" stroke-width="${W}" stroke-linecap="round" fill="none"/>`;
+      rims += `<path d="${arcPath(R, a0, b)}" stroke="var(--line2)" stroke-width="${W + 1.4}" stroke-linecap="round" fill="none"/>`;
+      if (span > .012) gl += `<path d="${arcPath(R + W * .24, a0 + .004, b - .004)}" stroke="rgba(255,255,255,.34)" stroke-width="${W * .16}" stroke-linecap="round" fill="none"/>`; });
+    const mask = svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${caps}</svg>`);
+    const ex = PRESETS[name].ex.length;
+    return `<svg class="rim fill" viewBox="0 0 200 200">${rims}</svg>`
+      + `<div class="mesh" style="--cg:conic-gradient(in oklab, ${stops(seg)});-webkit-mask:${mask} center/100% 100%;mask:${mask} center/100% 100%">${ringMesh(seg, 43, 6.5)}</div>`
+      + `<svg class="gl fill" viewBox="0 0 200 200">${gl}</svg><div class="face"></div>`
+      + `<div class="center"><span class="big num">${tm(fmt(t.all))}</span><span class="lbl">duración</span><span class="meta">${PRESETS[name].rounds} rondas · ${ex} ${ex === 1 ? 'ejercicio' : 'ejercicios'}</span></div>`; } },
+  D: { d: '<b>Espectro</b> · la sesión como un espectro radial: cada barra es un instante, alta en el esfuerzo y baja en el descanso, coloreada por la malla', html(seg, t) {
+    const N = 120, tot = t.all, rnd = rng(9), H = { work: 1, reps: .92, rrest: .5, rest: .34, prep: .2 };
+    let bars = '', acc = 0, i = 0;
+    for (let k = 0; k < N; k++) { const tt = (k + .5) / N * tot; while (i < seg.length - 1 && tt > acc + seg[i].f * tot) { acc += seg[i].f * tot; i++; }
+      const h = H[seg[i].t] * (.9 + rnd() * .1), r0 = 64, r1 = r0 + 30 * h, a = (k + .5) / N, p = r => [100 + r * Math.sin(a * 2 * Math.PI), 100 - r * Math.cos(a * 2 * Math.PI)];
+      const [x0, y0] = p(r0), [x1, y1] = p(r1); bars += `<line x1="${x0.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${x1.toFixed(2)}" y2="${y1.toFixed(2)}" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>`; }
+    const mask = svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${bars}</svg>`);
+    return `<div class="mesh" style="--cg:conic-gradient(in oklab, ${stops(seg)});-webkit-mask:${mask} center/100% 100%;mask:${mask} center/100% 100%">${ringMesh(seg, 40, 16)}</div>`
+      + `<div class="core"></div><div class="center"><span class="big num">${tm(fmt(t.all))}</span><span class="lbl">duración</span></div>`; } },
+  E: { d: '<b>Halo</b> · elegancia suiza: una línea finísima con marcas en cada cambio de tramo y la malla como un aura detrás; cifras finas y grandes', html(seg, t, s, name) {
+    let off = 0, marks = '';
+    seg.forEach(x => { off += x.f; if (off < .999) { const a = off * 2 * Math.PI; marks += `<circle cx="${(100 + 92 * Math.sin(a)).toFixed(2)}" cy="${(100 - 92 * Math.cos(a)).toFixed(2)}" r="1.1" fill="var(--ink)" opacity=".55"/>`; } });
+    const ex = PRESETS[name].ex.length;
+    return `<div class="aura fill">${meshDiv(seg, 45, 9, 'ring', '--in:78%;--out:100%')}</div><div class="face"></div>`
+      + `<svg class="hair fill" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" stroke="var(--line2)" stroke-width=".8"/><circle cx="100" cy="100" r="92" stroke="var(--ink)" stroke-width=".9" stroke-dasharray="1.4 2.6" opacity=".25"/>${marks}<circle cx="100" cy="8" r="2.2" fill="var(--ink)"/></svg>`
+      + `<div class="center"><span class="lbl">Duración</span><span class="big">${fmt(t.all)}</span><span class="meta">${PRESETS[name].rounds} rondas · ${ex} ${ex === 1 ? 'ejercicio' : 'ejercicios'}</span></div>`; } },
+};
+
+let kind = 'A', preset = 'Circuito HIIT';
+function render() {
+  const s = build(PRESETS[preset]), all = s.reduce((a, x) => a + x.d, 0);
+  const t = { all, w: s.filter(x => x.t === 'work' || x.t === 'reps').reduce((a, x) => a + x.d, 0), r: s.filter(x => x.t !== 'work' && x.t !== 'reps').reduce((a, x) => a + x.d, 0) };
+  const seg = s.map(x => ({ c: C[x.t], f: x.d / all, t: x.t }));
+  $('#title').textContent = preset; const ex = PRESETS[preset].ex.length;
+  $('#subt').textContent = `${PRESETS[preset].rounds} rondas · ${ex} ${ex === 1 ? 'ejercicio' : 'ejercicios'}`;
+  $('#sT').innerHTML = tm(fmt(all)); $('#sW').innerHTML = tm(fmt(t.w)); $('#sR').innerHTML = tm(fmt(t.r));
+  $('#slot').innerHTML = `<div class="dial k${kind}">${K[kind].html(seg, t, s, preset)}</div>`;
+  $('#desc').innerHTML = K[kind].d;
+  document.querySelectorAll('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === kind));
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === preset));
+  history.replaceState(null, '', `?k=${kind}&p=${encodeURIComponent(preset)}&mode=${document.documentElement.dataset.mode}`);
+}
+$('#presets').innerHTML = Object.keys(PRESETS).map(p => `<button data-p="${p}">${p}</button>`).join('') + '<button id="modeBtn" aria-label="Modo claro u oscuro">◐</button>';
+document.querySelectorAll('#kinds button').forEach(b => b.onclick = () => { kind = b.dataset.k; render(); });
+document.querySelectorAll('#presets [data-p]').forEach(b => b.onclick = () => { preset = b.dataset.p; render(); });
+$('#modeBtn').onclick = () => { const r = document.documentElement; r.dataset.mode = r.dataset.mode === 'dark' ? 'light' : 'dark'; $('meta[name=theme-color]').content = r.dataset.mode === 'dark' ? '#07080d' : '#e8ecf4'; render(); };
+const q = new URLSearchParams(location.search);
+if (q.get('mode') === 'light') document.documentElement.dataset.mode = 'light';
+if (q.get('k') && K[q.get('k')]) kind = q.get('k');
+if (q.get('p') && PRESETS[q.get('p')]) preset = q.get('p');
+render();
+</script>
+</body>
+</html>
