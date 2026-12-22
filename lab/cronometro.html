@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<title>Ritmo · laboratorio de cronómetros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@100,500..900&display=swap&text=0123456789%2B" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Laboratorio: conceptos de cronómetro con la malla de la sesión.
+   Página de pruebas, independiente de la app. Sesión simulada.
+   ========================================================================== */
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+:root {
+  color-scheme: dark;
+  --bg: #05060b; --ink: #f4f5fa; --mute: rgba(240, 242, 250, .6); --dim: rgba(240, 242, 250, .38);
+  --line: rgba(255, 255, 255, .08); --line2: rgba(255, 255, 255, .16);
+  --work: #ff7f5c; --reps: #ff7fbf; --rest: #e6e9f4; --rrest: color-mix(in oklab, #e6e9f4 45%, #7fe6cf); --prep: #8f98b8;
+  --ph: var(--prep);
+  --veil: rgba(5, 6, 11, .62); --base-veil: rgba(7, 8, 13, .45);
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .06));
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .07);
+  --lift: 0 30px 60px -30px rgba(0, 0, 0, .8);
+  --head: #fff; --tick: rgba(255, 255, 255, .3);
+  --ease: cubic-bezier(.65, 0, .35, 1);
+}
+:root[data-mode=light] {
+  color-scheme: light;
+  --bg: #eceff6; --ink: #0e1222; --mute: rgba(14, 18, 34, .6); --dim: rgba(14, 18, 34, .38);
+  --line: rgba(14, 18, 34, .08); --line2: rgba(14, 18, 34, .14);
+  --work: #ff6f45; --reps: #ef5fa8; --rest: #ffffff; --rrest: color-mix(in oklab, #ffffff 40%, #1fb998); --prep: #9aa3c0;
+  --veil: rgba(236, 239, 246, .66); --base-veil: rgba(255, 255, 255, .4);
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .5) 55%, rgba(255, 255, 255, .66));
+  --edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .7);
+  --lift: 0 30px 60px -30px rgba(40, 52, 100, .35);
+  --head: #0e1222; --tick: rgba(14, 18, 34, .26);
+}
+/* Color de fase (para anillos finos y brillos): el descanso perlado necesita algo más de cuerpo en claro */
+body[data-ph=work] { --ph: var(--work); } body[data-ph=reps] { --ph: var(--reps); }
+body[data-ph=rest] { --ph: var(--rest); } body[data-ph=rrest] { --ph: var(--rrest); } body[data-ph=prep] { --ph: var(--prep); }
+:root[data-mode=light] body[data-ph=rest] { --ph: #b3bcd9; }
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); overflow: hidden;
+  font: 16px/1.4 Geist, ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased;
+  transition: background .6s;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+svg { display: block; }
+.num { font-family: Doto, Geist, monospace; font-weight: 700; font-variation-settings: 'ROND' 100; letter-spacing: -.02em; }
+.col { display: inline-block; width: .3em; height: .7em; vertical-align: baseline; overflow: hidden; text-shadow: none; -webkit-text-fill-color: transparent;
+  background: radial-gradient(circle at 50% 28%, currentColor .042em, transparent .052em), radial-gradient(circle at 50% 86%, currentColor .042em, transparent .052em); }
+
+/* Grano */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ---------- Barra del laboratorio ---------- */
+.bar {
+  position: fixed; z-index: 40; left: 50%; top: calc(10px + env(safe-area-inset-top)); translate: -50% 0;
+  display: flex; gap: 4px; padding: 5px; border-radius: 999px; max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none;
+  background: var(--glass); box-shadow: var(--edge), var(--lift); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+}
+.bar::-webkit-scrollbar { display: none; }
+.bar button { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--mute); transition: background .25s, color .25s; }
+.bar button[aria-pressed=true] { color: #fff; background: radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .38), transparent 50%), linear-gradient(140deg, #57d9c6, #2a9d8c); }
+.bar .sep { width: 1px; margin: 6px 2px; background: var(--line2); flex: none; }
+.bar .ico { width: 36px; padding: 0; display: grid; place-items: center; }
+.bar .ico svg { width: 18px; height: 18px; }
+
+.concept-name { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: var(--dim); font-size: 13px; pointer-events: none; }
+.concept-name b { color: var(--mute); font-weight: 500; }
+
+/* ---------- Escena ---------- */
+.scene { position: fixed; inset: 0; display: none; }
+.scene.on { display: block; animation: sceneIn .7s var(--ease) both; }
+@keyframes sceneIn { from { opacity: 0; transform: scale(.98); filter: blur(8px); } }
+.glow { position: absolute; inset: -20%; pointer-events: none;
+  background: radial-gradient(40% 34% at 50% 45%, color-mix(in srgb, var(--ph) 26%, transparent), transparent 70%),
+    radial-gradient(90% 60% at 50% 120%, color-mix(in srgb, var(--ph) 16%, transparent), transparent 70%);
+  transition: background .8s; animation: breathe 6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .75; transform: scale(1.04); } }
+
+/* Texto central común */
+.readout { display: grid; justify-items: center; text-align: center; gap: 2px; }
+.readout .ph { font-size: clamp(14px, 2.2vmin, 19px); font-weight: 500; letter-spacing: .02em; color: var(--ink); text-shadow: 0 0 16px var(--ph); }
+.readout .clock { font-size: clamp(70px, 17vmin, 180px); line-height: .95; color: var(--ink); text-shadow: 0 0 40px color-mix(in srgb, var(--ph) 45%, transparent); }
+.readout .name { font-size: clamp(18px, 3vmin, 28px); letter-spacing: -.02em; }
+.readout .meta { font-size: 13px; color: var(--mute); margin-top: 6px; }
+.next { color: var(--mute); font-size: 14px; }
+.next b { color: var(--ink); font-weight: 500; }
+
+/* ---------- Anillo de malla (reutilizable) ---------- */
+.mring { position: absolute; border-radius: 50%; }
+.mring > :is(.mesh, .past, .tail) { position: absolute; inset: 0; border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, transparent var(--in), #000 calc(var(--in) + .4%), #000 calc(var(--out) - .4%), transparent var(--out));
+  mask: radial-gradient(closest-side, transparent var(--in), #000 calc(var(--in) + .4%), #000 calc(var(--out) - .4%), transparent var(--out)); }
+.mesh { overflow: hidden; filter: blur(var(--mb, 7px)) saturate(1.2); background: linear-gradient(var(--base-veil), var(--base-veil)), var(--cg); }
+.mesh em, .ribbon em, .aurora em { position: absolute; translate: -50% -50%;
+  background: radial-gradient(closest-side, var(--c), color-mix(in oklab, var(--c) 55%, transparent) 60%, transparent);
+  animation: drift 12s ease-in-out infinite alternate; }
+@keyframes drift { 0% { transform: translateX(calc(var(--dx) * -1)) rotate(calc(var(--dr) * -1)) scale(.92); } 100% { transform: translateX(var(--dx)) rotate(var(--dr)) scale(1.12); } }
+.past { background: conic-gradient(var(--veil) 0 calc(var(--p) * 360deg), transparent 0); }
+.tail { background: conic-gradient(from calc(var(--p) * 360deg - 60deg), transparent, rgba(255, 255, 255, .75) 59.6deg, transparent 60deg); }
+.head { position: absolute; inset: 0; rotate: calc(var(--p) * 360deg); pointer-events: none; }
+.head i { position: absolute; left: 50%; width: var(--hs, 14px); height: var(--hs, 14px); translate: -50% -50%; border-radius: 50%;
+  background: var(--head); box-shadow: 0 0 0 4px color-mix(in srgb, var(--head) 18%, transparent), 0 0 24px 4px color-mix(in srgb, var(--ph) 80%, transparent); }
+
+/* =========== A · Órbita =========== */
+#sA .wrap { position: absolute; inset: 0; display: grid; place-items: center; }
+#sA .dial { position: relative; width: min(90vw, 66vh, 680px); aspect-ratio: 1; }
+#sA .mring { inset: 0; --in: 84%; --out: 97%; }
+#sA .seg { position: absolute; inset: 0; rotate: -90deg; overflow: visible; }
+#sA .seg circle { fill: none; stroke-linecap: round; }
+#sA .seg .trk { stroke: var(--line); stroke-width: 1.2; }
+#sA .seg .arc { stroke: var(--ph); stroke-width: 2.4; filter: drop-shadow(0 0 6px var(--ph)); transition: stroke .6s; }
+#sA .ticks { position: absolute; inset: 9%; border-radius: 50%; background: repeating-conic-gradient(var(--tick) 0 .4deg, transparent .4deg 6deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 94%, #000 94.5%); mask: radial-gradient(closest-side, transparent 94%, #000 94.5%); }
+#sA .readout { position: absolute; inset: 18%; place-content: center; }
+#sA .side { position: absolute; left: 50%; translate: -50% 0; bottom: calc(52px + env(safe-area-inset-bottom)); width: min(92vw, 560px); display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+#sA .side .left { text-align: right; }
+#sA .side .left b { display: block; font-size: 22px; }
+@media (min-aspect-ratio: 5/4) and (min-width: 760px) {
+  #sA .wrap { grid-template-columns: 1.3fr 1fr; padding: 0 5vw; gap: 4vw; }
+  #sA .dial { width: min(48vw, 76vh, 680px); }
+  #sA .side { position: static; translate: none; flex-direction: column; align-items: flex-start; gap: 22px; }
+  #sA .side .left { text-align: left; }
+  #sA .side .left b { font-size: 44px; }
+}
+
+/* =========== B · Aurora =========== */
+#sB .aurora { position: absolute; inset: -10%; filter: blur(var(--ab, 70px)) saturate(1.15); opacity: .95; }
+#sB .aurora em { transition: opacity 1.6s var(--ease), left 2s var(--ease), top 2s var(--ease), width 2s var(--ease), height 2s var(--ease); }
+#sB .shade { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 45%, transparent, color-mix(in srgb, var(--bg) 70%, transparent)); }
+#sB .disc {
+  position: absolute; left: 50%; top: 44%; translate: -50% -50%; width: min(78vw, 56vh, 520px); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-content: center; background: var(--glass); box-shadow: var(--edge), var(--lift), inset 0 -30px 60px -30px color-mix(in srgb, var(--ph) 50%, transparent);
+  backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6);
+}
+#sB .disc::before { /* barrido de la fase por el canto del disco */
+  content: ""; position: absolute; inset: -1px; border-radius: 50%;
+  background: conic-gradient(var(--ph) calc(var(--q) * 360deg), transparent 0);
+  -webkit-mask: radial-gradient(closest-side, transparent 97.6%, #000 98%); mask: radial-gradient(closest-side, transparent 97.6%, #000 98%);
+  filter: drop-shadow(0 0 6px var(--ph));
+}
+#sB .timeline { position: absolute; left: 50%; translate: -50% 0; bottom: calc(50px + env(safe-area-inset-bottom)); width: min(90vw, 720px); display: grid; gap: 10px; }
+#sB .tl-row { display: flex; justify-content: space-between; color: var(--mute); font-size: 13px; }
+#sB .strip { position: relative; height: 14px; border-radius: 99px; overflow: hidden; box-shadow: var(--edge); }
+#sB .strip .fill { position: absolute; inset: 0; filter: blur(2px) saturate(1.2); background: var(--lg); }
+#sB .strip .done { position: absolute; inset: 0; background: linear-gradient(90deg, var(--veil) calc(var(--p) * 100%), transparent 0); }
+#sB .strip .ph-head { position: absolute; top: -3px; bottom: -3px; width: 4px; border-radius: 4px; left: calc(var(--p) * 100%); translate: -50% 0; background: var(--head); box-shadow: 0 0 12px 2px color-mix(in srgb, var(--ph) 80%, transparent); }
+
+/* =========== C · Rondas =========== */
+#sC .wrap { position: absolute; inset: 0; display: grid; place-items: center; }
+#sC .dial { position: relative; width: min(92vw, 64vh, 660px); aspect-ratio: 1; }
+#sC .mring { --mb: 5px; }
+#sC .mring.done > .mesh { opacity: .4; }
+#sC .mring.todo > .mesh { opacity: .8; }
+#sC .rlabel { position: absolute; left: 50%; translate: -50% -50%; font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--dim); }
+#sC .rlabel.now { color: var(--ink); }
+#sC .readout { position: absolute; inset: 30%; place-content: center; }
+#sC .readout .clock { font-size: clamp(52px, 11vmin, 120px); }
+#sC .readout .name { font-size: clamp(16px, 2.4vmin, 22px); }
+#sC .foot { position: absolute; left: 50%; translate: -50% 0; bottom: calc(52px + env(safe-area-inset-bottom)); text-align: center; }
+
+/* =========== D · Río =========== */
+#sD .wrap { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: clamp(20px, 5vh, 56px); padding: 70px 0 60px; }
+#sD .readout .clock { font-size: clamp(90px, 22vmin, 240px); }
+#sD .river { position: relative; width: 100%; height: clamp(90px, 16vh, 150px); }
+#sD .ribbon-clip { position: absolute; inset: 0 0; border-radius: 0; overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+#sD .ribbon { position: absolute; top: 18%; bottom: 18%; left: 50%; border-radius: 999px; overflow: hidden; box-shadow: var(--edge); }
+#sD .ribbon .rf { position: absolute; inset: 0; filter: blur(7px) saturate(1.2); background: linear-gradient(var(--base-veil), var(--base-veil)), var(--lg); }
+#sD .ribbon .rp { position: absolute; inset: 0; }
+#sD .labels { position: absolute; top: 0; height: 18%; left: 50%; }
+#sD .labels span { position: absolute; bottom: 4px; font-size: 12px; color: var(--mute); white-space: nowrap; translate: 0 0; padding-left: 10px; }
+#sD .labels span::before { content: ""; position: absolute; left: 0; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
+#sD .playhead { position: absolute; left: 50%; top: 6%; bottom: 6%; width: 3px; translate: -50% 0; border-radius: 3px; background: var(--head); box-shadow: 0 0 16px 3px color-mix(in srgb, var(--ph) 80%, transparent); }
+#sD .playhead::before { content: ""; position: absolute; left: 50%; top: -6px; width: 12px; height: 12px; translate: -50% 0; border-radius: 50%; background: var(--head); }
+#sD .info { display: flex; gap: 28px; color: var(--mute); font-size: 14px; }
+#sD .info b { color: var(--ink); font-weight: 500; }
+
+/* =========== E · Cápsula =========== */
+#sE .wrap { position: absolute; inset: 0; display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: clamp(24px, 7vw, 90px); padding: 70px 20px 60px; }
+#sE .pill { position: relative; width: clamp(120px, 26vw, 200px); height: min(68vh, 600px); border-radius: 999px; overflow: hidden; background: var(--glass); box-shadow: var(--edge), var(--lift); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+#sE .pill .liquid { position: absolute; left: 0; right: 0; bottom: 0; height: calc((1 - var(--q)) * 100%); transition: height .25s linear; overflow: hidden; border-radius: 0 0 999px 999px; }
+#sE .pill .liquid .lm { position: absolute; left: -30%; right: -30%; bottom: 0; height: min(68vh, 600px); filter: blur(18px) saturate(1.25); }
+#sE .pill .liquid .lm em { position: absolute; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); animation: drift 9s ease-in-out infinite alternate; }
+#sE .pill .surface { position: absolute; left: 8%; right: 8%; height: 2px; bottom: calc((1 - var(--q)) * 100%); border-radius: 2px; background: color-mix(in srgb, var(--head) 70%, transparent); box-shadow: 0 0 14px var(--ph); transition: bottom .25s linear; }
+#sE .pill .gloss { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(255, 255, 255, .18), transparent 30%, transparent 70%, rgba(255, 255, 255, .1)); pointer-events: none; }
+#sE .sessbar { position: absolute; right: -18px; top: 8%; bottom: 8%; width: 6px; }
+#sE .side { display: grid; gap: 18px; }
+#sE .side .readout { justify-items: start; text-align: left; }
+#sE .queue { display: grid; gap: 8px; margin-top: 10px; }
+#sE .queue div { display: flex; align-items: center; gap: 10px; color: var(--mute); font-size: 15px; }
+#sE .queue div i { width: 22px; height: 8px; border-radius: 8px; background: var(--c); filter: blur(.5px); box-shadow: 0 0 10px -2px var(--c); }
+#sE .queue div:first-child { color: var(--ink); }
+@media (max-width: 560px) {
+  #sE .wrap { gap: 22px; padding-left: 14px; padding-right: 14px; }
+  #sE .pill { width: 96px; height: min(62vh, 520px); }
+  #sE .side .readout .clock { font-size: 64px; }
+}
+
+/* Controles comunes del cronómetro (simulados) */
+.ctrls { position: fixed; z-index: 35; right: calc(16px + env(safe-area-inset-right)); bottom: calc(40px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+.ctrls button { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--glass); box-shadow: var(--edge), var(--lift); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.ctrls button svg { width: 18px; height: 18px; }
+.ctrls .speed { width: auto; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+@media (max-width: 560px) { .ctrls { bottom: auto; top: calc(60px + env(safe-area-inset-top)); } .concept-name { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body data-ph="prep">
+
+<nav class="bar" aria-label="Conceptos">
+  <button data-s="A" aria-pressed="true">A · Órbita</button>
+  <button data-s="B" aria-pressed="false">B · Aurora</button>
+  <button data-s="C" aria-pressed="false">C · Rondas</button>
+  <button data-s="D" aria-pressed="false">D · Río</button>
+  <button data-s="E" aria-pressed="false">E · Cápsula</button>
+  <span class="sep"></span>
+  <button class="ico" id="modeBtn" aria-label="Cambiar modo claro u oscuro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+</nav>
+
+<div class="ctrls">
+  <button class="speed" id="speed" aria-label="Velocidad de la simulación">×10</button>
+  <button id="toggle" aria-label="Pausar"><svg viewBox="0 0 24 24" id="tIco"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg></button>
+  <button id="skip" aria-label="Saltar fase"><svg viewBox="0 0 24 24"><path d="M6 6.5v11a.8.8 0 0 0 1.25.66L15 12.66a.8.8 0 0 0 0-1.32L7.25 5.84A.8.8 0 0 0 6 6.5Z" fill="currentColor"/><rect x="16.5" y="5.5" width="2.2" height="13" rx="1" fill="currentColor"/></svg></button>
+</div>
+
+<!-- A · Órbita: la sesión entera es el anillo; un cometa recorre la malla y lo hecho queda velado -->
+<section class="scene on" id="sA">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="dial">
+      <div class="mring"><div class="mesh"></div><div class="past"></div><div class="tail"></div><div class="head"><i></i></div></div>
+      <div class="ticks"></div>
+      <svg class="seg" viewBox="0 0 200 200"><circle class="trk" cx="100" cy="100" r="76"/><circle class="arc" cx="100" cy="100" r="76" pathLength="1000"/></svg>
+      <div class="readout"></div>
+    </div>
+    <div class="side"><div class="next"></div><div class="left"><small class="next">Queda</small><b class="num"></b></div></div>
+  </div>
+</section>
+
+<!-- B · Aurora: la malla es el ambiente; el disco de cristal flota encima y la sesión es una cinta abajo -->
+<section class="scene" id="sB">
+  <div class="aurora"></div><div class="shade"></div>
+  <div class="disc"><div class="readout"></div></div>
+  <div class="timeline">
+    <div class="tl-row"><span class="next"></span><span class="left"></span></div>
+    <div class="strip"><div class="fill"></div><div class="done"></div><div class="ph-head"></div></div>
+  </div>
+</section>
+
+<!-- C · Rondas: un anillo de malla por ronda, de fuera adentro -->
+<section class="scene" id="sC">
+  <div class="glow"></div>
+  <div class="wrap"><div class="dial"><div class="readout"></div></div></div>
+  <div class="foot next"></div>
+</section>
+
+<!-- D · Río: la sesión es una cinta de malla que fluye bajo un cabezal fijo -->
+<section class="scene" id="sD">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="readout"></div>
+    <div class="river">
+      <div class="ribbon-clip"><div class="labels"></div><div class="ribbon"><div class="rf"></div><div class="rp"></div></div></div>
+      <div class="playhead"></div>
+    </div>
+    <div class="info"><span class="next"></span><span class="left"></span></div>
+  </div>
+</section>
+
+<!-- E · Cápsula: la fase es un líquido de malla que se vacía; al lado, lo que viene -->
+<section class="scene" id="sE">
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="pill"><div class="liquid"><div class="lm"></div></div><div class="surface"></div><div class="gloss"></div></div>
+    <div class="side"><div class="readout"></div><div class="queue"></div></div>
+  </div>
+</section>
+
+<p class="concept-name" id="cname"></p>
+
+<script>
+/* ---------- Sesión simulada ---------- */
+const EX = [{ n: 'Sentadillas', d: 40 }, { n: 'Flexiones', reps: 12, d: 30 }, { n: 'Comba', d: 45 }, { n: 'Plancha', d: 30 }];
+const ROUNDS = 3, REST = 20, RREST = 60, PREP = 10;
+const S = [{ t: 'prep', d: PREP, n: 'Preparados', r: 1 }];
+for (let r = 1; r <= ROUNDS; r++) EX.forEach((e, i) => {
+  S.push({ t: e.reps ? 'reps' : 'work', d: e.d, n: e.n, reps: e.reps, r });
+  if (i < EX.length - 1) S.push({ t: 'rest', d: REST, n: 'Descanso', r });
+  else if (r < ROUNDS) S.push({ t: 'rrest', d: RREST, n: 'Entre rondas', r });
+});
+let acc = 0; S.forEach(s => { s.a = acc; acc += s.d; s.b = acc; });
+const TOT = acc;
+const C = { work: 'var(--work)', reps: 'var(--reps)', rest: 'var(--rest)', rrest: 'var(--rrest)', prep: 'var(--prep)' };
+const LBL = { work: 'Trabajo', reps: 'Por repeticiones', rest: 'Descanso', rrest: 'Entre rondas', prep: 'Preparados' };
+const fmt = s => { s = Math.max(0, Math.ceil(s - 1e-9)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const tm = s => s.replace(/:/g, '<span class="col">:</span>');
+const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+
+/* ---------- Generadores de malla ---------- */
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+const blob = (x, y, w, h, rot, c, rnd, unit = '%') => {
+  const shape = [0, 0, 0, 0].map(() => 35 + Math.round(rnd() * 30) + '%').join(' ');
+  return `<em style="left:${x.toFixed(2)}${unit};top:${y.toFixed(2)}${unit};width:${w.toFixed(1)}${unit};height:${h.toFixed(1)}${unit};rotate:${rot.toFixed(1)}deg;border-radius:${shape};--c:${c};animation-duration:${(8 + rnd() * 10).toFixed(1)}s;animation-delay:-${(rnd() * 10).toFixed(1)}s;--dx:${((rnd() - .5) * 36).toFixed(0)}%;--dr:${((rnd() - .5) * 60).toFixed(0)}deg"></em>`;
+};
+// Anillo: tramos [{c, f}] (fracción de vuelta), radio del centro de la banda en % del lado, grosor en %
+function ringMesh(segs, R, th, seed = 7) {
+  const rnd = rng(seed); let off = 0;
+  return segs.map((s, i) => {
+    const mid = (off + s.f / 2) * 2 * Math.PI, end = (off + s.f) * 2 * Math.PI; off += s.f;
+    const arc = s.f * 2 * Math.PI * R, nx = segs[(i + 1) % segs.length], deg = mid * 180 / Math.PI;
+    const at = (a, rr) => [50 + rr * Math.sin(a), 50 - rr * Math.cos(a)];
+    const [x, y] = at(mid, R + (rnd() - .5) * th * .6), [x2, y2] = at(end, R + (rnd() - .5) * th * .8);
+    return blob(x, y, Math.min(70, Math.max(th, arc * (1.4 + rnd() * .5))), th * (1.6 + rnd()), deg + 90 + (rnd() - .5) * 50, s.c, rnd)
+      + blob(x2, y2, th * (1 + rnd()), th * (1.4 + rnd()), deg + (rnd() - .5) * 120, `color-mix(in oklab, ${s.c}, ${nx.c})`, rnd);
+  }).join('');
+}
+function stops(segs) {
+  let off = 0; const m = segs.map(s => { const v = (off + s.f / 2) * 100; off += s.f; return `${s.c} ${v.toFixed(2)}%`; });
+  return [`${segs[0].c} 0%`, ...m, `${segs[segs.length - 1].c} 100%`].join(', ');
+}
+const sessSegs = S.map(s => ({ c: C[s.t], f: s.d / TOT }));
+
+/* ---------- Estado ---------- */
+let te = 0, playing = true, speed = 10, idx = 0, last = performance.now(), scene = 'A';
+const cur = () => S[idx];
+function locate() { idx = S.findIndex(s => te < s.b); if (idx < 0) { te = 0; idx = 0; } }
+function readoutHTML(s, left) {
+  const clock = s.reps ? '×' + s.reps : fmt(left);
+  return `<span class="ph">${LBL[s.t]}</span><span class="clock num">${s.reps ? clock : tm(clock)}</span><span class="name">${s.t === 'rest' || s.t === 'rrest' ? 'Respira' : s.t === 'prep' ? 'Empieza con ' + S[1].n : s.n}</span><span class="meta">Ronda ${s.r} de ${ROUNDS}</span>`;
+}
+function nextWork() { return S.slice(idx + 1).find(x => x.t === 'work' || x.t === 'reps'); }
+
+/* ---------- A · Órbita ---------- */
+const A = $('#sA');
+$('.mesh', A).innerHTML = ringMesh(sessSegs, 45.25, 6.5);
+$('.mesh', A).style.setProperty('--cg', `conic-gradient(${stops(sessSegs)})`);
+$('.head i', A).style.top = (50 - 45.25) + '%';
+/* ---------- B · Aurora ---------- */
+const B = $('#sB');
+$('.fill', B).style.setProperty('--lg', `linear-gradient(90deg, ${stops(sessSegs)})`);
+let auroraIdx = -1;
+function buildAurora() {
+  if (auroraIdx === idx) return; auroraIdx = idx;
+  const rnd = rng(idx * 31 + 5), look = S.slice(idx, idx + 4);
+  const spots = [[50, 46, 70, 60], [18, 20, 55, 45], [85, 78, 60, 50], [20, 85, 50, 45]];
+  $('.aurora', B).innerHTML = look.map((s, i) => { const [x, y, w, h] = spots[i]; return blob(x + (rnd() - .5) * 10, y + (rnd() - .5) * 10, w * (1 - i * .12), h * (1 - i * .12), rnd() * 180, C[s.t], rnd); }).join('')
+    + blob(50, 50, 40, 30, 0, `color-mix(in oklab, ${C[S[idx].t]}, transparent 30%)`, rnd);
+}
+/* ---------- C · Rondas ---------- */
+const Cc = $('#sC .dial'), roundRings = [];
+for (let r = 1; r <= ROUNDS; r++) {
+  const segs = S.filter(s => s.r === r), a = segs[0].a, b = segs[segs.length - 1].b;
+  const R = 46 - (r - 1) * 7.5, th = 4.6, out = (R + th / 2) / 50 * 100, inn = (R - th / 2) / 50 * 100;
+  const el = document.createElement('div'); el.className = 'mring';
+  el.style.cssText = `inset:0;--in:${inn.toFixed(2)}%;--out:${out.toFixed(2)}%`;
+  const ss = segs.map(s => ({ c: C[s.t], f: s.d / (b - a) }));
+  el.innerHTML = `<div class="mesh" style="--cg:conic-gradient(${stops(ss)})">${ringMesh(ss, R, th, 11 + r)}</div><div class="past"></div><div class="tail"></div><div class="head" style="--hs:10px"><i style="top:${50 - R}%"></i></div>`;
+  Cc.prepend(el);
+  roundRings.push({ el, a, b });
+}
+/* ---------- D · Río ---------- */
+const D = $('#sD'), PX = () => Math.max(5, Math.min(9, innerWidth / 160)); // px por segundo
+function buildRiver() {
+  const px = PX(), w = TOT * px, h = $('.river', D).offsetHeight * .64, rnd = rng(3);
+  const rib = $('.ribbon', D); rib.style.width = w + 'px';
+  $('.rf', rib).style.setProperty('--lg', `linear-gradient(90deg, ${stops(sessSegs)})`);
+  $('.rf', rib).innerHTML = S.map((s, i) => {
+    const mid = (s.a + s.d / 2) * px, nx = S[(i + 1) % S.length];
+    return blob(mid, h * (.3 + rnd() * .4), Math.max(30, s.d * px * (1.2 + rnd() * .5)), h * (1.1 + rnd() * .6), (rnd() - .5) * 50, C[s.t], rnd, 'px')
+      + blob(s.b * px, h * (.2 + rnd() * .6), 18 + rnd() * 40, h * (.9 + rnd() * .6), (rnd() - .5) * 140, `color-mix(in oklab, ${C[s.t]}, ${C[nx.t]})`, rnd, 'px');
+  }).join('');
+  $('.labels', D).style.width = w + 'px';
+  $('.labels', D).innerHTML = S.filter(s => s.t !== 'rest').map(s => `<span style="left:${s.a * px}px;--c:${C[s.t]}">${s.t === 'work' || s.t === 'reps' ? s.n : LBL[s.t]}</span>`).join('');
+}
+/* ---------- E · Cápsula ---------- */
+const E = $('#sE');
+let pillIdx = -1;
+function buildPill() {
+  if (pillIdx === idx) return; pillIdx = idx;
+  const s = cur(), nx = S[idx + 1] || S[0], rnd = rng(idx * 17 + 3);
+  $('.lm', E).innerHTML = [0, 1, 2, 3, 4].map(i => { const c = i < 3 ? C[s.t] : `color-mix(in oklab, ${C[s.t]}, ${C[nx.t]})`; const sz = 50 + rnd() * 50; return `<em style="left:${(15 + rnd() * 70).toFixed(0)}%;top:${(20 + i * 17).toFixed(0)}%;width:${sz}%;height:${sz * .7}%;--c:${c};--dx:${((rnd() - .5) * 40).toFixed(0)}%;--dr:${((rnd() - .5) * 60).toFixed(0)}deg;animation-delay:-${(rnd() * 8).toFixed(1)}s"></em>`; }).join('');
+  $('.queue', E).innerHTML = S.slice(idx, idx + 5).map(x => `<div><i style="--c:${C[x.t]}"></i>${x.t === 'work' || x.t === 'reps' ? x.n : LBL[x.t]} <span style="margin-left:auto;opacity:.6">${x.reps ? '×' + x.reps : fmt(x.d)}</span></div>`).join('');
+}
+
+/* ---------- Bucle ---------- */
+const NAMES = {
+  A: '<b>Órbita</b> · la sesión entera es el anillo de malla; un cometa marca dónde vas y lo hecho queda velado',
+  B: '<b>Aurora</b> · la malla de lo que viene llena la pantalla; disco de cristal y cinta de la sesión abajo',
+  C: '<b>Rondas</b> · un anillo de malla por ronda, de fuera adentro, cada uno con su cometa',
+  D: '<b>Río</b> · la sesión fluye como una cinta de malla bajo un cabezal fijo, con los ejercicios encima',
+  E: '<b>Cápsula</b> · la fase es un líquido de malla que se vacía; al lado, la cola de lo que viene',
+};
+let lastIdx = -1;
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (playing) { te += dt * speed; if (te >= TOT) te = 0; }
+  locate();
+  const s = cur(), left = s.b - te, q = (te - s.a) / s.d, p = te / TOT, rem = TOT - te;
+  document.body.dataset.ph = s.t;
+  const nw = nextWork(), nxt = S[idx + 1];
+  const nextTxt = nxt ? `Después: <b>${nxt.t === 'work' || nxt.t === 'reps' ? nxt.n : LBL[nxt.t] + ' · ' + fmt(nxt.d)}</b>` : '<b>Último esfuerzo</b>';
+  const changed = idx !== lastIdx; lastIdx = idx;
+  if (scene === 'A') {
+    A.style.setProperty('--p', p);
+    $('.readout', A).innerHTML = readoutHTML(s, left);
+    const arc = $('.arc', A); arc.style.strokeDasharray = `${(1 - q) * 1000} 1000`;
+    $('.side .next', A).innerHTML = nextTxt; $('.side .left b', A).innerHTML = tm(fmt(rem));
+  } else if (scene === 'B') {
+    buildAurora(); B.style.setProperty('--p', p); $('.disc', B).style.setProperty('--q', 1 - q);
+    $('.readout', B).innerHTML = readoutHTML(s, left);
+    $('.tl-row .next', B).innerHTML = nextTxt; $('.tl-row .left', B).innerHTML = 'Queda ' + fmt(rem);
+  } else if (scene === 'C') {
+    for (const rr of roundRings) {
+      const pr = Math.max(0, Math.min(1, (te - rr.a) / (rr.b - rr.a)));
+      rr.el.style.setProperty('--p', pr); rr.el.classList.toggle('done', te >= rr.b); rr.el.classList.toggle('todo', te < rr.a);
+      $('.head', rr.el).style.opacity = te >= rr.a && te < rr.b ? 1 : 0; $('.tail', rr.el).style.opacity = te >= rr.a && te < rr.b ? 1 : 0;
+    }
+    $('.readout', $('#sC')).innerHTML = readoutHTML(s, left);
+    $('#sC .foot').innerHTML = nextTxt + ' · Queda ' + fmt(rem);
+  } else if (scene === 'D') {
+    const px = PX(), x = -te * px;
+    $('.ribbon', D).style.transform = `translateX(${x}px)`; $('.labels', D).style.transform = `translateX(${x}px)`;
+    $('.rp', D).style.background = `linear-gradient(90deg, var(--veil) ${te * px}px, transparent ${te * px}px)`;
+    $('.readout', D).innerHTML = readoutHTML(s, left);
+    $('.info .next', D).innerHTML = nextTxt; $('.info .left', D).innerHTML = 'Queda <b>' + fmt(rem) + '</b>';
+  } else if (scene === 'E') {
+    buildPill(); E.style.setProperty('--q', q);
+    $('.readout', E).innerHTML = readoutHTML(s, left);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Controles ---------- */
+function show(k) {
+  scene = k; auroraIdx = -1; pillIdx = -1;
+  $$('.scene').forEach(el => el.classList.toggle('on', el.id === 's' + k));
+  $$('.bar [data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === k));
+  $('#cname').innerHTML = NAMES[k];
+  if (k === 'D') buildRiver();
+  history.replaceState(null, '', '#' + k);
+}
+$$('.bar [data-s]').forEach(b => b.onclick = () => show(b.dataset.s));
+$('#modeBtn').onclick = () => { const r = document.documentElement; r.dataset.mode = r.dataset.mode === 'dark' ? 'light' : 'dark'; $('meta[name=theme-color]').content = r.dataset.mode === 'dark' ? '#07080d' : '#eceff6'; };
+const SPEEDS = [1, 10, 30];
+$('#speed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; $('#speed').textContent = '×' + speed; };
+$('#toggle').onclick = () => {
+  playing = !playing;
+  $('#tIco').innerHTML = playing ? '<rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>' : '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/>';
+};
+$('#skip').onclick = () => { te = cur().b + .001; if (te >= TOT) te = 0; };
+addEventListener('resize', () => scene === 'D' && buildRiver());
+const q = new URLSearchParams(location.search);
+if (q.get('mode') === 'light') document.documentElement.dataset.mode = 'light';
+if (q.get('t')) te = +q.get('t');
+if (q.get('paused')) $('#toggle').click();
+show((location.hash.slice(1) || 'A').toUpperCase().replace(/[^A-E]/g, '') || 'A');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
