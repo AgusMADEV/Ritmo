@@ -461,9 +461,25 @@
 /* Borde nítido; solo el color de dentro está desenfocado (el filtro se aplica antes que la máscara) */
 [data-skin=glass] .fuse .glow { display: none; }
 [data-skin=glass] .fuse .core i {
-  filter: blur(7px) saturate(1.2);
-  --ring: radial-gradient(closest-side, transparent 84%, #000 84.4%, #000 91.6%, transparent 92%);
+  filter: blur(6px) saturate(1.2);
+  --ring: radial-gradient(closest-side, transparent 82.5%, #000 82.9%, #000 92.1%, transparent 92.5%);
+  /* base: los mismos colores en orden, apagados, para que las manchas tengan profundidad */
+  background: linear-gradient(var(--mesh-veil), var(--mesh-veil)), var(--cg, conic-gradient(var(--line2), var(--line2)));
+  overflow: hidden;
 }
+:root[data-skin=glass] { --mesh-veil: rgba(7, 8, 13, .45); }
+:root[data-skin=glass][data-mode=light] { --mesh-veil: rgba(255, 255, 255, .4); }
+/* Manchas de la malla: degradado suave hacia transparente, se mueven despacio, cada una en su dirección */
+[data-skin=glass] .fuse em {
+  position: absolute; translate: -50% -50%;
+  background: radial-gradient(closest-side, var(--c), color-mix(in oklab, var(--c) 55%, transparent) 60%, transparent);
+  animation: meshDrift 12s ease-in-out infinite alternate;
+}
+@keyframes meshDrift {
+  0% { transform: translateX(calc(var(--dx) * -1)) rotate(calc(var(--dr) * -1)) scale(.92); }
+  100% { transform: translateX(var(--dx)) rotate(var(--dr)) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) { [data-skin=glass] .fuse em { animation: none; } }
 [data-skin=glass] .fuse.draw { animation: sweep 1.1s var(--ease) both; }
 @keyframes sweep { from { --sweep: 0deg; } to { --sweep: 360deg; } }
 

@@ -361,6 +361,29 @@ document.addEventListener('visibilitychange', () => { if (running && document.vi
 const HC = 2 * Math.PI * 88;
 /* Degradado continuo de la sesión: un color por tramo, en orden, fundiéndose con el siguiente (estilo cristal) */
 const SEGC = { work: 'var(--seg-work, var(--work))', rest: 'var(--seg-rest, var(--rest))', rrest: 'var(--seg-rrest, var(--rrest))', reps: 'var(--seg-reps, var(--reps))', prep: 'var(--seg-prep, var(--line2))' };
+/* Malla orgánica: manchas de color en el orden de la sesión, cada una con su forma, giro y deriva.
+   Por tramo, una mancha principal a lo largo del anillo y otra de transición, mezclada con el
+   tramo siguiente y cruzada en otra dirección, para que no se vea el corte entre colores. */
+const MESHC = { work: 'var(--work)', rest: 'var(--rest)', rrest: 'var(--rrest)', reps: 'var(--reps)', prep: 'var(--seg-prep, var(--line2))' };
+function meshBlobs(s) {
+  const tot = s.reduce((a, x) => a + D(x), 0) || 1, R = 43.75; // radio del anillo, en % del dial
+  const col = x => MESHC[x.reps ? 'reps' : x.t];
+  let off = 0, seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // pseudoaleatorio fijo: misma malla para la misma rutina
+  const blob = (ang, rr, w, h, rot, c) => {
+    const cx = 50 + rr * Math.sin(ang), cy = 50 - rr * Math.cos(ang);
+    const shape = [0, 0, 0, 0].map(() => 35 + Math.round(rnd() * 30) + '%').join(' ');
+    return `<em style="left:${cx.toFixed(2)}%;top:${cy.toFixed(2)}%;width:${w.toFixed(1)}%;height:${h.toFixed(1)}%;rotate:${rot.toFixed(1)}deg;border-radius:${shape};--c:${c};animation-duration:${(8 + rnd() * 10).toFixed(1)}s;animation-delay:-${(rnd() * 10).toFixed(1)}s;--dx:${((rnd() - .5) * 36).toFixed(0)}%;--dr:${((rnd() - .5) * 60).toFixed(0)}deg"></em>`;
+  };
+  return s.map((x, i) => {
+    const f = D(x) / tot, a0 = off * 2 * Math.PI, mid = (off + f / 2) * 2 * Math.PI, a1 = (off + f) * 2 * Math.PI; off += f;
+    const arc = f * 2 * Math.PI * R, deg = mid * 180 / Math.PI, nx = s[(i + 1) % s.length];
+    const main = blob(mid, R + (rnd() - .5) * 6, Math.min(70, Math.max(10, arc * (1.4 + rnd() * .5))), 10 + rnd() * 8, deg + 90 + (rnd() - .5) * 50, col(x));
+    const mixc = `color-mix(in oklab, ${col(x)}, ${col(nx)})`;
+    const join = blob(a1, R + (rnd() - .5) * 8, 7 + rnd() * 8, 9 + rnd() * 9, deg + (rnd() - .5) * 120, mixc);
+    return main + join;
+  }).join('');
+}
 function fuseStops(s) {
   const tot = s.reduce((a, x) => a + D(x), 0) || 1, col = x => SEGC[x.reps ? 'reps' : x.t];
   if (!s.length) return `${SEGC.prep} 0%, ${SEGC.prep} 100%`;
@@ -384,6 +407,7 @@ function renderHero() {
   const fuse = $('heroDial').querySelector('.fuse');
   fuse.style.setProperty('--cg', `conic-gradient(var(--cgi,) ${fuseStops(s)})`);
   if (!reduceMotion.matches) { fuse.classList.remove('draw'); void fuse.offsetWidth; fuse.classList.add('draw'); }
+  fuse.querySelector('.core i').innerHTML = meshBlobs(s);
   const tot = s.reduce((a, x) => a + D(x), 0) || 1, gap = s.length > 1 ? Math.min(2.4, HC / s.length * .35) : 0;
   let off = 0;
   const arcs = s.map(x => {
