@@ -19,12 +19,15 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/glass.css">
 <script>
-  // Estilo visual elegido (o ?skin=glass|classic en la URL), antes de pintar para que no parpadee
+  // Estilo y modo elegidos (o ?skin=glass|classic y ?mode=light|dark|auto en la URL), antes de pintar para que no parpadee
   try {
-    const q = new URLSearchParams(location.search).get('skin');
-    const p = JSON.parse(localStorage.getItem('ritmo.prefs') || '{}');
-    if (q) { p.skin = q; localStorage.setItem('ritmo.prefs', JSON.stringify(p)); }
-    if (p.skin === 'glass') document.documentElement.dataset.skin = 'glass';
+    const q = new URLSearchParams(location.search), p = JSON.parse(localStorage.getItem('ritmo.prefs') || '{}');
+    if (q.get('skin')) p.skin = q.get('skin');
+    if (q.get('mode')) p.theme = q.get('mode');
+    if (q.get('skin') || q.get('mode')) localStorage.setItem('ritmo.prefs', JSON.stringify(p));
+    const h = document.documentElement, t = p.theme || 'auto';
+    if (p.skin === 'glass') h.dataset.skin = 'glass';
+    h.dataset.mode = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t;
   } catch {}
 </script>
 </head>
@@ -167,6 +170,7 @@
         <section class="panel" aria-labelledby="hLook">
           <div class="panel-head"><h2 id="hLook">Apariencia</h2></div>
           <div class="field-row look"><div><b>Estilo</b><small>Clásico, o cristal: degradados suaves, cristal y un botón luminoso</small></div><div class="seg" id="skinSeg" role="group" aria-label="Estilo"><button data-skin="classic" aria-pressed="true">Clásico</button><button data-skin="glass" aria-pressed="false">Cristal</button></div></div>
+          <div class="field-row look"><div><b>Modo</b><small>Automático sigue el modo de tu dispositivo</small></div><div class="seg" id="modeSeg" role="group" aria-label="Modo"><button data-mode="auto" aria-pressed="true">Auto</button><button data-mode="light" aria-pressed="false">Claro</button><button data-mode="dark" aria-pressed="false">Oscuro</button></div></div>
         </section>
         <section class="panel" aria-labelledby="hSnd">
           <div class="panel-head"><h2 id="hSnd">Durante el entreno</h2></div>

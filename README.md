@@ -12,7 +12,7 @@ Es una **app web instalable (PWA)**: se abre en el navegador, se puede añadir a
 - **Rutinas de ejemplo:** Circuito HIIT, Tabata, EMOM 10, Fuerza 5×5 y Mixto.
 - **Mis rutinas:** guarda y carga tus sesiones.
 - **Cronómetro a pantalla completa:** al pulsar Empezar, el dial de la sesión se transforma en el cronómetro con una transición fluida (View Transitions API, con alternativa animada en navegadores sin ella). Anillo de la fase y anillo de la sesión que avanzan de forma continua, color que cambia suavemente según la fase y pantalla final con el resumen.
-- **Estilo «Cristal» (prueba):** en Ajustes → Apariencia puedes cambiar al aspecto cristal: degradados suaves, paneles de vidrio, números en matriz de puntos, un orbe luminoso que respira con el color de la fase y un botón central que brilla. También con `?skin=glass` (o `?skin=classic`) en la URL.
+- **Apariencia:** dos estilos, Clásico y Cristal (degradados suaves, paneles de vidrio, números en matriz de puntos, un orbe que respira con el color de la fase y un botón central luminoso), cada uno en modo claro u oscuro, o automático según el dispositivo. Se elige en Ajustes → Apariencia o con `?skin=glass|classic` y `?mode=light|dark|auto` en la URL.
 - **Mini reproductor:** si minimizas el cronómetro, sigue en marcha en una cápsula flotante desde la que puedes pausar o volver.
 - **Durante el entreno:** pitidos en los últimos 3 segundos, aviso por voz del siguiente ejercicio, vibración en móviles compatibles, pantalla siempre encendida y atajos de teclado (espacio, flechas, Esc para minimizar y F para pantalla completa). Todo se activa o desactiva en Ajustes.
 - **Sincronización** opcional entre dispositivos con tu cuenta, también sin conexión.

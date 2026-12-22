@@ -5,7 +5,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), x = s % 60; return m + ':' + String(x).padStart(2, '0'); };
 // Tiempos con los dos puntos en su propio span (el estilo cristal los dibuja como dos puntos redondos)
 const tm = s => String(s).replace(/:/g, '<span class="col">:</span>');
-const setT = (el, s) => { if (el._t !== s) { el._t = s; el.innerHTML = tm(s); } };
+const setT = (el, s, extra = '') => { const k = s + '|' + extra; if (el._t !== k) { el._t = k; el.innerHTML = tm(s) + (extra ? `<span class="extra">${extra}</span>` : ''); } };
 const parse = v => { v = String(v).trim(); if (!v) return 0; if (v.includes(':')) { const [m, s] = v.split(':'); return Math.max(0, (parseInt(m) || 0) * 60 + (parseInt(s) || 0)); } return Math.max(0, parseInt(v) || 0); };
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -31,20 +31,28 @@ const prefs = { beep: true, voice: true, vibe: true, ...store.get('ritmo.prefs',
 prefs.sysfs ??= false; // pantalla completa del sistema: opcional (su cambio de tamaño no se puede animar)
 delete prefs.fs;
 prefs.skin ??= 'classic';
-function setSkin(k) {
-  prefs.skin = k; store.set('ritmo.prefs', prefs);
-  const apply = () => {
-    if (k === 'glass') document.documentElement.dataset.skin = 'glass'; else delete document.documentElement.dataset.skin;
-    document.querySelectorAll('#skinSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === k));
-    document.querySelector('meta[name=theme-color]').content = k === 'glass' ? '#07080d' : '#0a0a0b';
-  };
-  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState === 'visible') {
-    document.documentElement.dataset.vt = 'skin';
-    document.startViewTransition(apply).finished.finally(() => delete document.documentElement.dataset.vt);
-  } else apply();
+prefs.theme ??= 'auto';
+/* Apariencia: estilo (clásico / cristal) y modo (automático / claro / oscuro) */
+const darkMq = matchMedia('(prefers-color-scheme: dark)');
+function applyLook() {
+  const html = document.documentElement, mode = prefs.theme === 'auto' ? (darkMq.matches ? 'dark' : 'light') : prefs.theme;
+  if (prefs.skin === 'glass') html.dataset.skin = 'glass'; else delete html.dataset.skin;
+  html.dataset.mode = mode;
+  document.querySelectorAll('#skinSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === prefs.skin));
+  document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === prefs.theme));
+  document.querySelector('meta[name=theme-color]').content = mode === 'light' ? (prefs.skin === 'glass' ? '#e9edf5' : '#f4f4f5') : (prefs.skin === 'glass' ? '#07080d' : '#0a0a0b');
 }
-document.querySelectorAll('#skinSeg button').forEach(b => b.onclick = () => b.dataset.skin !== prefs.skin && setSkin(b.dataset.skin));
-document.querySelectorAll('#skinSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === prefs.skin));
+function setLook(k, v) {
+  prefs[k] = v; store.set('ritmo.prefs', prefs);
+  if (document.startViewTransition && !reduceMotion.matches && document.visibilityState === 'visible' && !stageOpen) {
+    document.documentElement.dataset.vt = 'skin';
+    document.startViewTransition(applyLook).finished.finally(() => delete document.documentElement.dataset.vt);
+  } else applyLook();
+}
+document.querySelectorAll('#skinSeg button').forEach(b => b.onclick = () => b.dataset.skin !== prefs.skin && setLook('skin', b.dataset.skin));
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => b.dataset.mode !== prefs.theme && setLook('theme', b.dataset.mode));
+darkMq.addEventListener?.('change', () => prefs.theme === 'auto' && applyLook());
+applyLook();
 for (const [id, k] of [['optBeep', 'beep'], ['optVoice', 'voice'], ['optVibe', 'vibe'], ['optFs', 'sysfs']]) {
   $(id).checked = prefs[k];
   $(id).onchange = e => { prefs[k] = e.target.checked; store.set('ritmo.prefs', prefs); };
@@ -163,7 +171,7 @@ function draw() {
     $('next').textContent = nx ? (s.t === 'work' ? label(nx) : nw ? label(nw) : label(nx)) : 'Último esfuerzo';
     const rem = segs.slice(idx + 1), open = rem.filter(x => x.reps).length + (s.reps ? 1 : 0);
     const finLeft = rem.reduce((a, x) => a + (x.reps ? 0 : x.d), 0) + (s.reps ? 0 : left);
-    setT($('leftLbl'), fmt(finLeft) + (open ? ' + ' + open + (open === 1 ? ' serie' : ' series') : ''));
+    setT($('leftLbl'), fmt(finLeft), open ? ' + ' + open + (open === 1 ? ' serie' : ' series') : '');
     $('roundLbl').textContent = 'Ronda ' + s.r + ' de ' + R.rounds;
     $('exLbl').textContent = 'Ejercicio ' + (s.i + 1) + ' de ' + exN;
     const doneMode = running && s.reps;

@@ -1,19 +1,21 @@
 /* ==========================================================================
-   Ritmo — estilo «Cristal» (prueba)
+   Ritmo — estilo «Cristal»
    Degradados suaves, cristal táctil y un botón central luminoso.
    Todo va bajo [data-skin=glass]; sin ese atributo no cambia nada.
+   Modo oscuro y claro: [data-mode=dark|light] (lo pone el script del <head>).
    ========================================================================== */
 
+/* ---------- Modo oscuro ---------- */
 :root[data-skin=glass] {
   color-scheme: dark;
   --bg: #07080d;
   --bg2: rgba(255, 255, 255, .055);
   --bg3: rgba(255, 255, 255, .085);
-  --line: rgba(255, 255, 255, .10);
-  --line2: rgba(255, 255, 255, .18);
+  --line: rgba(255, 255, 255, .09);
+  --line2: rgba(255, 255, 255, .16);
   --ink: #f5f6fa;
-  --mute: rgba(232, 236, 250, .64);
-  --dim: rgba(232, 236, 250, .42);
+  --mute: rgba(232, 236, 250, .66);
+  --dim: rgba(232, 236, 250, .44);
   --accent: #4fd6c4;
   --work: #ff7a45;
   --rest: #5ea8ff;
@@ -21,12 +23,103 @@
   --reps: #ff8acb;
   --prep: #e8ebf6;
   --r: 28px;
+
+  /* cristal */
   --glass: linear-gradient(155deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .035) 55%, rgba(255, 255, 255, .06));
-  --edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .075), inset 0 -18px 40px -24px rgba(255, 255, 255, .10);
+  --glass-solid: linear-gradient(155deg, rgba(38, 42, 60, .72), rgba(16, 18, 28, .78));
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 -18px 40px -24px rgba(255, 255, 255, .09);
   --lift: 0 30px 60px -30px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .18);
   --shadow: var(--edge), var(--lift);
   --blur: blur(28px) saturate(1.7);
+  --well: rgba(0, 0, 0, .24);
+  --well-sh: inset 0 2px 8px rgba(0, 0, 0, .34), inset 0 -1px 0 rgba(255, 255, 255, .07);
+  --hover: rgba(255, 255, 255, .08);
+  --row: rgba(255, 255, 255, .035);
+  --row-edge: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 0 rgba(255, 255, 255, .08);
+  --on-bg: linear-gradient(180deg, #fff, #dfe3f0);
+  --on-ink: #0a0b12;
+  --on-sh: inset 0 -2px 6px rgba(0, 0, 0, .12), 0 8px 24px -10px rgba(255, 255, 255, .4);
   --cool: linear-gradient(100deg, #45e0c4, #4b8dff 58%, #8f73ff);
+  --cool-glow: 0 14px 40px -10px rgba(75, 141, 255, .75), 0 0 60px -10px rgba(69, 224, 196, .5);
+
+  /* fondo */
+  --au1: rgba(75, 141, 255, .36); --au2: rgba(255, 110, 190, .24); --au3: rgba(255, 122, 69, .22); --au4: rgba(69, 224, 196, .2);
+  --grain: .09; --grain-blend: overlay;
+
+  /* orbe */
+  --orb-bg: radial-gradient(circle at 50% 50%, #141a33, #06070d 75%);
+  --orb-blend: screen; --orb-o: .8;
+  --orb-rim: inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 10px 30px -10px rgba(255, 255, 255, .32);
+  --orb-shine: rgba(255, 255, 255, .26);
+  --orb-ink: #fff;
+  --orb-ink-sh: 0 2px 18px rgba(0, 0, 0, .5);
+  --tick: rgba(255, 255, 255, .32);
+
+  /* cronómetro */
+  --s-bg: #04050a;
+  --s-ink: #f4f5fa;
+  --s-mute: rgba(240, 242, 250, .6);
+  --s-trk: rgba(255, 255, 255, .07);
+  --s-btn: linear-gradient(155deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04));
+  --s-btn-h: linear-gradient(155deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07));
+  --s-btn-sh: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 30px -12px rgba(0, 0, 0, .7);
+  --s-prog: rgba(255, 255, 255, .14); --s-prog-w: rgba(255, 255, 255, .28); --s-prog-past: rgba(255, 255, 255, .72);
+  --s-glow: 30%;
+}
+
+/* ---------- Modo claro ---------- */
+:root[data-skin=glass][data-mode=light] {
+  color-scheme: light;
+  --bg: #e8ecf4;
+  --bg2: rgba(255, 255, 255, .55);
+  --bg3: rgba(255, 255, 255, .75);
+  --line: rgba(20, 26, 50, .08);
+  --line2: rgba(20, 26, 50, .14);
+  --ink: #0e1222;
+  --mute: rgba(14, 18, 34, .64);
+  --dim: rgba(14, 18, 34, .44);
+  --accent: #12b5a0;
+  --work: #ff6a2e;
+  --rest: #3d8bff;
+  --rrest: #12c3a4;
+  --reps: #ee5fae;
+  --prep: #8790b0;
+
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .5) 55%, rgba(255, 255, 255, .66));
+  --glass-solid: linear-gradient(155deg, rgba(255, 255, 255, .9), rgba(246, 248, 252, .82));
+  --edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .7), inset 0 -18px 40px -24px rgba(255, 255, 255, .7);
+  --lift: 0 30px 60px -30px rgba(40, 52, 100, .3), 0 2px 8px rgba(40, 52, 100, .06);
+  --well: rgba(20, 26, 50, .05);
+  --well-sh: inset 0 2px 6px rgba(30, 40, 80, .1), inset 0 -1px 0 rgba(255, 255, 255, .9);
+  --hover: rgba(20, 26, 50, .06);
+  --row: rgba(255, 255, 255, .5);
+  --row-edge: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 1px 3px rgba(40, 52, 100, .06);
+  --on-bg: linear-gradient(180deg, #1c2136, #0e1222);
+  --on-ink: #fff;
+  --on-sh: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 24px -10px rgba(14, 18, 34, .5);
+  --cool: linear-gradient(100deg, #2fd3bc, #4a86ff 58%, #8a6cff);
+  --cool-glow: 0 14px 34px -10px rgba(74, 134, 255, .6), 0 0 50px -12px rgba(47, 211, 188, .5);
+
+  --au1: rgba(90, 150, 255, .5); --au2: rgba(255, 130, 200, .42); --au3: rgba(255, 160, 100, .38); --au4: rgba(70, 220, 190, .38);
+  --grain: .05; --grain-blend: multiply;
+
+  --orb-bg: radial-gradient(circle at 50% 40%, #ffffff, #e9ecf7 70%, #dfe3f2);
+  --orb-blend: normal; --orb-o: .62;
+  --orb-rim: inset 0 0 0 1px rgba(255, 255, 255, .9), inset 0 10px 30px -10px #fff, inset 0 -14px 30px -12px rgba(40, 52, 100, .16);
+  --orb-shine: rgba(255, 255, 255, .85);
+  --orb-ink: #0e1222;
+  --orb-ink-sh: 0 1px 10px rgba(255, 255, 255, .55);
+  --tick: rgba(14, 18, 34, .28);
+
+  --s-bg: #eceff6;
+  --s-ink: #0e1222;
+  --s-mute: rgba(14, 18, 34, .56);
+  --s-trk: rgba(14, 18, 34, .08);
+  --s-btn: linear-gradient(155deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .55));
+  --s-btn-h: linear-gradient(155deg, #fff, rgba(255, 255, 255, .75));
+  --s-btn-sh: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .7), 0 10px 26px -12px rgba(40, 52, 100, .35);
+  --s-prog: rgba(14, 18, 34, .1); --s-prog-w: rgba(14, 18, 34, .2); --s-prog-past: rgba(14, 18, 34, .62);
+  --s-glow: 34%;
 }
 
 /* ---------- Fondo: aurora suave + grano ---------- */
@@ -34,17 +127,18 @@
 [data-skin=glass] body::before {
   content: ""; position: fixed; inset: -15%; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(38% 32% at 18% 12%, rgba(75, 141, 255, .38), transparent 70%),
-    radial-gradient(34% 30% at 88% 22%, rgba(255, 110, 190, .26), transparent 70%),
-    radial-gradient(40% 34% at 70% 78%, rgba(255, 122, 69, .24), transparent 70%),
-    radial-gradient(36% 30% at 12% 82%, rgba(69, 224, 196, .22), transparent 70%);
+    radial-gradient(38% 32% at 18% 12%, var(--au1), transparent 70%),
+    radial-gradient(34% 30% at 88% 22%, var(--au2), transparent 70%),
+    radial-gradient(40% 34% at 70% 78%, var(--au3), transparent 70%),
+    radial-gradient(36% 30% at 12% 82%, var(--au4), transparent 70%);
   filter: blur(40px);
   animation: aurora 32s ease-in-out infinite alternate;
 }
-[data-skin=glass] body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+[data-skin=glass] body::after, [data-skin=glass] .stage::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--grain); mix-blend-mode: var(--grain-blend);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+[data-skin=glass] .stage::after { position: absolute; z-index: 0; }
 @keyframes aurora {
   0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
   50% { transform: translate3d(3%, -2%, 0) rotate(8deg) scale(1.06); }
@@ -52,27 +146,48 @@
 }
 
 /* ---------- Superficies de cristal ---------- */
-[data-skin=glass] :is(.hero, .panel, .rcard, .kpi, .hlist li, .tabs, .bottom, .mini, .empty) {
+[data-skin=glass] :is(.hero, .panel, .rcard, .kpi, .hlist li, .tabs, .bottom, .empty) {
   background: var(--glass);
   border: 0; box-shadow: var(--shadow);
   backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
 }
 [data-skin=glass] .panel { border-radius: 32px; padding: 24px; }
-[data-skin=glass] .empty { box-shadow: var(--edge); }
-[data-skin=glass] .top { background: color-mix(in srgb, var(--bg) 40%, transparent); }
-[data-skin=glass] .top.scrolled { border-bottom-color: rgba(255, 255, 255, .06); }
+[data-skin=glass] .empty { box-shadow: var(--edge); color: var(--mute); }
+[data-skin=glass] :is(.field-row, .switch, .save-box, .hlist td) { border-color: var(--line); }
 
-/* Números en matriz de puntos */
-[data-skin=glass] :is(.hd-time, .stats dd, .kpi b, .rcard .big, .hhead .d, .st-clock, .st-left b, .mini-txt b, .st-done h2) {
+/* Barra superior: transparente arriba, cristal al desplazar */
+[data-skin=glass] .top { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0; transition: background .4s, box-shadow .4s; }
+[data-skin=glass] .top.scrolled {
+  background: color-mix(in srgb, var(--bg) 45%, transparent); box-shadow: 0 1px 0 var(--line);
+  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+}
+[data-skin=glass] .brand svg path { stroke: var(--accent); }
+
+/* Tipografía */
+[data-skin=glass] h1 { font-weight: 500; letter-spacing: -.05em; }
+[data-skin=glass] .kicker::before { background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+[data-skin=glass] :focus-visible { outline-color: var(--accent); }
+
+/* Números en matriz de puntos (solo cifras; el resto del texto sigue en Geist) */
+[data-skin=glass] :is(.hd-time, .stats dd, .kpi b, .rcard .big, .hhead .d, .st-clock, .st-left b, .st-done h2) {
   font-family: Doto, Geist, ui-monospace, monospace; font-weight: 700; font-variation-settings: 'ROND' 100; letter-spacing: -.01em;
 }
 [data-skin=glass] .stats dd { font-size: 30px; }
 [data-skin=glass] .kpi b { font-size: 44px; }
+[data-skin=glass] .extra { font-family: Geist, system-ui, sans-serif; font-weight: 400; font-size: .62em; letter-spacing: 0; color: var(--s-mute, var(--mute)); }
+/* Dos puntos del reloj: dos puntos redondos que casan con la tipografía de puntos */
+[data-skin=glass] .col {
+  display: inline-block; width: .3em; height: .7em; vertical-align: baseline; overflow: hidden;
+  -webkit-text-fill-color: transparent; text-shadow: none;
+  background:
+    radial-gradient(circle at 50% 28%, currentColor .05em, transparent .06em),
+    radial-gradient(circle at 50% 86%, currentColor .05em, transparent .06em);
+}
 
 /* ---------- Botón principal luminoso ---------- */
 [data-skin=glass] .cta, [data-skin=glass] .play {
   position: relative; isolation: isolate; overflow: hidden; color: #fff;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, .25);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .22);
 }
 [data-skin=glass] .cta::before, [data-skin=glass] .play::before {
   /* textura de puntos en los extremos */
@@ -90,210 +205,211 @@
 }
 [data-skin=glass] .cta {
   background: var(--cool);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -10px 24px -8px rgba(20, 30, 90, .45),
-    0 0 0 1px rgba(255, 255, 255, .14),
-    0 14px 40px -10px rgba(75, 141, 255, .75), 0 0 60px -10px rgba(69, 224, 196, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -10px 24px -8px rgba(20, 30, 90, .4), 0 0 0 1px rgba(255, 255, 255, .14), var(--cool-glow);
   animation: ctaGlow 4s ease-in-out infinite;
 }
+[data-skin=glass] .cta:hover { transform: translateY(-1px) scale(1.01); }
 [data-skin=glass] .cta svg { color: #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .6)); }
-@keyframes ctaGlow { 50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -10px 24px -8px rgba(20, 30, 90, .45), 0 0 0 1px rgba(255, 255, 255, .18), 0 18px 50px -8px rgba(75, 141, 255, .9), 0 0 80px -6px rgba(69, 224, 196, .7); } }
+@keyframes ctaGlow { 50% { filter: brightness(1.08) saturate(1.1); } }
 
 /* Botones secundarios */
-[data-skin=glass] .solid {
-  background: linear-gradient(180deg, #fff, #dfe3f0); color: #0a0b12;
-  box-shadow: inset 0 -2px 6px rgba(0, 0, 0, .12), 0 10px 30px -12px rgba(255, 255, 255, .45);
-}
-[data-skin=glass] .ghost { border: 0; background: rgba(255, 255, 255, .05); box-shadow: var(--edge); }
-[data-skin=glass] .ghost:hover { background: rgba(255, 255, 255, .10); }
-[data-skin=glass] .add { background: transparent; box-shadow: none; border: 1px dashed rgba(255, 255, 255, .18); }
+[data-skin=glass] .solid { background: var(--on-bg); color: var(--on-ink); box-shadow: var(--on-sh); }
+[data-skin=glass] .ghost { border: 0; background: var(--bg2); box-shadow: var(--edge); }
+[data-skin=glass] .ghost:hover { background: var(--bg3); }
+[data-skin=glass] .add { background: transparent; box-shadow: none; border: 1px dashed var(--line2); }
+[data-skin=glass] .add:hover { background: var(--hover); }
+[data-skin=glass] .linkbtn { color: var(--mute); }
 
 /* Campos */
-[data-skin=glass] input {
-  background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .08);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, .3), inset 0 -1px 0 rgba(255, 255, 255, .06);
-}
-[data-skin=glass] input:focus { border-color: rgba(79, 214, 196, .7); box-shadow: inset 0 2px 8px rgba(0, 0, 0, .3), 0 0 0 4px rgba(79, 214, 196, .14); }
-[data-skin=glass] .ex-name, [data-skin=glass] .step input { background: transparent; box-shadow: none; border-color: transparent; }
+[data-skin=glass] input { background: var(--well); border-color: transparent; box-shadow: var(--well-sh); }
+[data-skin=glass] input:hover { border-color: var(--line); }
+[data-skin=glass] input:focus { border-color: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: var(--well-sh), 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+[data-skin=glass] :is(.ex-name, .step input) { background: transparent; box-shadow: none; border-color: transparent; }
+[data-skin=glass] .ex-name:hover { background: var(--hover); }
+[data-skin=glass] .ex-name:focus { background: var(--well); box-shadow: var(--well-sh); }
 
 /* ---------- Navegación ---------- */
 [data-skin=glass] .tabs { padding: 5px; }
+[data-skin=glass] .tabs a { transition: color .25s, background .25s, box-shadow .25s; }
 [data-skin=glass] .tabs a[aria-current], [data-skin=glass] .bottom a[aria-current] {
   color: #fff; background:
-    radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .38), transparent 50%),
-    linear-gradient(140deg, #57d9c6, #2f9f8e);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 8px 24px -6px rgba(69, 224, 196, .6);
+    radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .4), transparent 50%),
+    linear-gradient(140deg, #57d9c6, #2a9d8c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 22px -6px rgba(42, 190, 170, .6);
+  text-shadow: 0 1px 6px rgba(0, 40, 40, .25);
 }
 [data-skin=glass] .bottom { border-radius: 999px; padding: 7px; }
-[data-skin=glass] .bottom a { border-radius: 999px; min-width: 70px; }
+[data-skin=glass] .bottom a { border-radius: 999px; min-width: 70px; color: var(--dim); }
 
-/* Chips */
-[data-skin=glass] .chips button { border: 0; background: rgba(255, 255, 255, .06); box-shadow: var(--edge); color: var(--mute); }
-[data-skin=glass] .chips button:hover { background: rgba(255, 255, 255, .11); color: var(--ink); }
-[data-skin=glass] .chips button[aria-pressed=true] {
-  background: linear-gradient(180deg, #fff, #e3e7f3); color: #0a0b12;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 6px 18px -8px rgba(255, 255, 255, .35);
-}
+/* Plantillas rápidas */
+[data-skin=glass] .scroller { padding: 6px 4px 18px; margin: 18px -4px -12px; }
+[data-skin=glass] .chips button { border: 0; background: var(--bg2); box-shadow: var(--edge), 0 6px 18px -12px rgba(0, 0, 0, .4); color: var(--mute); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+[data-skin=glass] .chips button:hover { background: var(--bg3); color: var(--ink); }
+[data-skin=glass] .chips button[aria-pressed=true] { background: var(--on-bg); color: var(--on-ink); box-shadow: var(--on-sh); }
+
+/* Leyenda */
+[data-skin=glass] .legend .lg::before { box-shadow: 0 0 8px var(--work); }
+[data-skin=glass] .legend .lg.rest::before { box-shadow: 0 0 8px var(--rest); }
+[data-skin=glass] .legend .lg.rrest::before { box-shadow: 0 0 8px var(--rrest); }
+[data-skin=glass] .legend .lg.reps::before { box-shadow: 0 0 8px var(--reps); }
 
 /* ---------- Portada ---------- */
 [data-skin=glass] .hero {
   border-radius: 40px;
   background:
-    radial-gradient(70% 80% at 85% 45%, rgba(75, 141, 255, .20), transparent 65%),
-    radial-gradient(50% 60% at 5% 100%, rgba(255, 122, 69, .14), transparent 70%),
+    radial-gradient(70% 80% at 85% 45%, color-mix(in srgb, var(--rest) 18%, transparent), transparent 65%),
+    radial-gradient(50% 60% at 5% 100%, color-mix(in srgb, var(--work) 12%, transparent), transparent 70%),
     var(--glass);
 }
-[data-skin=glass] .kicker::before { background: var(--accent); box-shadow: 0 0 14px var(--accent); }
 
 /* La «esfera»: dial con orbe luminoso y marcas finas */
 [data-skin=glass] .orb, [data-skin=glass] .ticks { display: block; position: absolute; border-radius: 50%; pointer-events: none; }
 [data-skin=glass] .orb {
-  --a: #ff7a45; --b: #4b8dff; --c: #45e0c4;
+  --a: var(--work); --b: var(--rest); --c: var(--rrest);
   inset: 15%; overflow: hidden; isolation: isolate;
-  background: radial-gradient(circle at 50% 50%, #141a33, #06070d 75%);
+  background: var(--orb-bg);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, .14),
-    inset 0 10px 30px -10px rgba(255, 255, 255, .35),
-    inset 0 -20px 40px -20px color-mix(in srgb, var(--a) 70%, transparent),
-    0 0 60px -10px color-mix(in srgb, var(--b) 55%, transparent),
-    0 0 120px -30px color-mix(in srgb, var(--a) 60%, transparent);
+    var(--orb-rim),
+    inset 0 -20px 40px -20px color-mix(in srgb, var(--a) 60%, transparent),
+    0 0 60px -10px color-mix(in srgb, var(--b) 50%, transparent),
+    0 0 120px -30px color-mix(in srgb, var(--a) 55%, transparent);
 }
-[data-skin=glass] .orb i { position: absolute; border-radius: 50%; filter: blur(22px); mix-blend-mode: screen; }
-[data-skin=glass] .orb i:nth-child(1) { inset: 38% 12% 18% 14%; background: var(--a); opacity: .85; animation: orbA 9s ease-in-out infinite alternate; }
-[data-skin=glass] .orb i:nth-child(2) { inset: 10% 4% 48% 0; background: var(--b); opacity: .75; animation: orbB 11s ease-in-out infinite alternate; }
-[data-skin=glass] .orb i:nth-child(3) { inset: 58% 26% 6% 30%; background: var(--c); opacity: .7; animation: orbC 8s ease-in-out infinite alternate; }
+[data-skin=glass] .orb i { position: absolute; border-radius: 50%; filter: blur(22px); mix-blend-mode: var(--orb-blend); opacity: var(--orb-o); }
+[data-skin=glass] .orb i:nth-child(1) { inset: 38% 12% 18% 14%; background: var(--a); animation: orbA 9s ease-in-out infinite alternate; }
+[data-skin=glass] .orb i:nth-child(2) { inset: 10% 4% 48% 0; background: var(--b); animation: orbB 11s ease-in-out infinite alternate; }
+[data-skin=glass] .orb i:nth-child(3) { inset: 58% 26% 6% 30%; background: var(--c); animation: orbC 8s ease-in-out infinite alternate; }
 [data-skin=glass] .orb::after {
-  /* borde de vidrio: reflejo arriba y canto iridiscente */
+  /* borde de vidrio: reflejo arriba y canto */
   content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 2;
   background:
-    radial-gradient(60% 34% at 50% 6%, rgba(255, 255, 255, .28), transparent 70%),
-    radial-gradient(circle, transparent 62%, rgba(255, 255, 255, .10) 70%, rgba(0, 0, 0, .35) 100%);
+    radial-gradient(60% 34% at 50% 6%, var(--orb-shine), transparent 70%),
+    radial-gradient(circle, transparent 62%, rgba(255, 255, 255, .1) 70%, rgba(0, 0, 0, .18) 100%);
 }
 @keyframes orbA { to { transform: translate(8%, -6%) scale(1.12) rotate(14deg); } }
 @keyframes orbB { to { transform: translate(-6%, 8%) scale(.92) rotate(-12deg); } }
 @keyframes orbC { to { transform: translate(-10%, -8%) scale(1.15); } }
 [data-skin=glass] .ticks {
   inset: 9.5%;
-  background: repeating-conic-gradient(rgba(255, 255, 255, .34) 0 .45deg, transparent .45deg 6deg);
+  background: repeating-conic-gradient(var(--tick) 0 .45deg, transparent .45deg 6deg);
   -webkit-mask: radial-gradient(closest-side, transparent 92.5%, #000 93%);
   mask: radial-gradient(closest-side, transparent 92.5%, #000 93%);
 }
-[data-skin=glass] .hero-dial circle { stroke-width: 6; stroke-linecap: round; }
-[data-skin=glass] #arcs circle:not(.halo) { filter: drop-shadow(0 0 4px currentColor); }
-[data-skin=glass] .hero-dial .a-work { color: var(--work); }
-[data-skin=glass] .hero-dial .a-rest { color: var(--rest); }
-[data-skin=glass] .hero-dial .a-rrest { color: var(--rrest); }
-[data-skin=glass] .hero-dial .a-reps { color: var(--reps); }
-[data-skin=glass] .hero-dial .halo { stroke: rgba(255, 255, 255, .08); }
-[data-skin=glass] .hd-time { color: #fff; text-shadow: 0 0 24px rgba(255, 255, 255, .45), 0 2px 18px rgba(0, 0, 0, .5); font-size: clamp(44px, 8vw, 68px); }
-[data-skin=glass] .hd-lbl { color: rgba(255, 255, 255, .7); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
-[data-skin=glass] .hero-dial:hover .orb i { animation-duration: 3s; }
+[data-skin=glass] #arcs circle:not(.halo) { stroke-width: 6; stroke-linecap: round; }
+[data-skin=glass] .hero-dial .a-work { filter: drop-shadow(0 0 4px var(--work)); }
+[data-skin=glass] .hero-dial .a-rest { filter: drop-shadow(0 0 4px var(--rest)); }
+[data-skin=glass] .hero-dial .a-rrest { filter: drop-shadow(0 0 4px var(--rrest)); }
+[data-skin=glass] .hero-dial .a-reps { filter: drop-shadow(0 0 4px var(--reps)); }
+[data-skin=glass] .hero-dial .halo { stroke: var(--line); }
+[data-skin=glass] .hd-time { color: var(--orb-ink); text-shadow: var(--orb-ink-sh); font-size: clamp(44px, 8vw, 68px); }
+[data-skin=glass] .hd-lbl { color: var(--orb-ink); opacity: .7; }
+[data-skin=glass] .hero-dial:hover .hd-time { color: var(--orb-ink); }
+[data-skin=glass] .hero-dial .orb { transition: transform .6s var(--spring); }
+[data-skin=glass] .hero-dial:hover .orb { transform: scale(1.03); }
+[data-skin=glass] .hero-dial:active .orb { transform: scale(.97); }
 
 /* ---------- Ejercicios, steppers, segmentos ---------- */
-[data-skin=glass] .ex { background: rgba(255, 255, 255, .035); border: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 0 rgba(255, 255, 255, .08); border-radius: 24px; }
-[data-skin=glass] .ex:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1px 0 rgba(255, 255, 255, .1); }
+[data-skin=glass] .ex { background: var(--row); border: 0; box-shadow: var(--row-edge); border-radius: 24px; }
 [data-skin=glass] .ex::before { box-shadow: 0 0 10px var(--work); }
 [data-skin=glass] .ex.reps::before { box-shadow: 0 0 10px var(--reps); }
-[data-skin=glass] :is(.step, .seg, .panel > .field-row .step) {
-  background: rgba(0, 0, 0, .25); border: 0; border-radius: 999px;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(255, 255, 255, .07);
-}
+[data-skin=glass] :is(.step, .seg, .panel > .field-row .step) { background: var(--well); border: 0; border-radius: 999px; box-shadow: var(--well-sh); }
 [data-skin=glass] .step button { border-radius: 50%; }
-[data-skin=glass] .step button:hover { background: rgba(255, 255, 255, .08); }
+[data-skin=glass] .step button:hover, [data-skin=glass] .ex-acts button:hover, [data-skin=glass] :is(.rcard, .hlist) .del:hover { background: var(--hover); }
 [data-skin=glass] .seg { padding: 4px; }
 [data-skin=glass] .seg button { border-radius: 999px; }
-[data-skin=glass] .seg button[aria-pressed=true] {
-  color: #fff; background: radial-gradient(120% 120% at 30% 10%, rgba(255, 255, 255, .3), transparent 55%), rgba(255, 255, 255, .14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 14px -4px rgba(0, 0, 0, .5);
-}
-[data-skin=glass] .ex-acts button:hover, [data-skin=glass] :is(.rcard, .hlist) .del:hover { background: rgba(255, 255, 255, .08); }
+[data-skin=glass] .seg button[aria-pressed=true] { color: var(--on-ink); background: var(--on-bg); box-shadow: var(--on-sh); }
 
 /* ---------- Rutinas ---------- */
-[data-skin=glass] .rcard { border-radius: 30px; overflow: hidden; }
+[data-skin=glass] .rcard { border-radius: 30px; overflow: hidden; isolation: isolate; }
 [data-skin=glass] .rcard::after {
   content: ""; position: absolute; inset: auto -20% -60% 30%; height: 120%; border-radius: 50%; pointer-events: none; z-index: -1;
-  background: radial-gradient(closest-side, rgba(75, 141, 255, .22), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rest) 24%, transparent), transparent);
   transition: transform .6s var(--ease);
 }
-[data-skin=glass] .rcard:nth-child(3n+2)::after { background: radial-gradient(closest-side, rgba(255, 122, 69, .2), transparent); }
-[data-skin=glass] .rcard:nth-child(3n+3)::after { background: radial-gradient(closest-side, rgba(255, 138, 203, .2), transparent); }
+[data-skin=glass] .rcard:nth-child(3n+2)::after { background: radial-gradient(closest-side, color-mix(in srgb, var(--work) 22%, transparent), transparent); }
+[data-skin=glass] .rcard:nth-child(3n+3)::after { background: radial-gradient(closest-side, color-mix(in srgb, var(--reps) 22%, transparent), transparent); }
 [data-skin=glass] .rcard:hover::after { transform: translate(-8%, -10%) scale(1.15); }
-[data-skin=glass] .rcard { isolation: isolate; }
-[data-skin=glass] .rcard .strip { height: 5px; gap: 3px; }
-[data-skin=glass] .rcard .strip i { border-radius: 4px; box-shadow: 0 0 8px currentColor; }
+[data-skin=glass] .rcard .strip { height: 5px; gap: 3px; overflow: visible; }
+[data-skin=glass] .rcard .strip i { border-radius: 4px; }
+[data-skin=glass] .rcard .solid { min-height: 42px; padding: 0 20px; }
 
 /* ---------- Historial ---------- */
-[data-skin=glass] .kpi { border-radius: 30px; overflow: hidden; isolation: isolate; }
+[data-skin=glass] .kpi { position: relative; border-radius: 30px; overflow: hidden; isolation: isolate; }
 [data-skin=glass] .kpi::before {
-  content: ""; position: absolute; inset: 30% -30% -50% 20%; z-index: -1; border-radius: 50%; filter: blur(26px); opacity: .5;
+  content: ""; position: absolute; inset: 30% -30% -50% 20%; z-index: -1; border-radius: 50%; filter: blur(26px); opacity: .45;
   background: var(--rest);
 }
-[data-skin=glass] .kpi { position: relative; }
 [data-skin=glass] .kpi:nth-child(3)::before { background: var(--work); }
 [data-skin=glass] .kpi:nth-child(4)::before { background: var(--rrest); }
 [data-skin=glass] .kpi.lead { background: var(--glass); }
-[data-skin=glass] .kpi.lead::before { background: linear-gradient(120deg, #ff6fc0, #ff9a5a); opacity: .7; inset: 20% -20% -40% 0; }
-[data-skin=glass] .bars i { background: linear-gradient(180deg, #6fe6d2, #4b8dff); box-shadow: 0 0 14px -2px rgba(75, 141, 255, .6); border-radius: 999px; }
-[data-skin=glass] .bars i.z { background: rgba(255, 255, 255, .12); box-shadow: none; }
-[data-skin=glass] .bars div.today i:not(.z) { background: linear-gradient(180deg, #ffa3d6, #ff7a45); box-shadow: 0 0 16px -2px rgba(255, 122, 69, .7); }
+[data-skin=glass] .kpi.lead::before { background: linear-gradient(120deg, #ff6fc0, #ff9a5a); opacity: .6; inset: 20% -20% -40% 0; }
+[data-skin=glass] .bars i { background: linear-gradient(180deg, #6fe6d2, #4b8dff); box-shadow: 0 0 14px -2px rgba(75, 141, 255, .5); border-radius: 999px; }
+[data-skin=glass] .bars i.z { background: var(--line2); box-shadow: none; }
+[data-skin=glass] .bars div.today i:not(.z) { background: linear-gradient(180deg, #ffa3d6, #ff7a45); box-shadow: 0 0 16px -2px rgba(255, 122, 69, .6); }
 [data-skin=glass] .hlist li { border-radius: 26px; }
+[data-skin=glass] .badge { background: color-mix(in srgb, var(--rrest) 12%, transparent); }
 
 /* ---------- Ajustes ---------- */
-[data-skin=glass] .switch i { background: rgba(0, 0, 0, .3); border: 0; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .08); }
-[data-skin=glass] .switch i::after { background: linear-gradient(180deg, #fff, #cfd4e2); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
-[data-skin=glass] .switch input:checked + i { background: var(--cool); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 18px -4px rgba(75, 141, 255, .8); }
+[data-skin=glass] .switch i { background: var(--well); border: 0; box-shadow: var(--well-sh); }
+[data-skin=glass] .switch i::after { background: linear-gradient(180deg, #fff, #d9dde9); box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+[data-skin=glass] .switch input:checked + i { background: var(--cool); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 18px -4px rgba(75, 141, 255, .7); }
 
 /* ---------- Mini reproductor y avisos ---------- */
-[data-skin=glass] .mini { background: linear-gradient(155deg, rgba(40, 44, 64, .55), rgba(16, 18, 28, .6)); }
-[data-skin=glass] .mini-btn { background: var(--cool); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 20px -4px rgba(75, 141, 255, .8); }
-[data-skin=glass] #toast {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .92), rgba(225, 229, 242, .86)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+[data-skin=glass] .mini {
+  background: var(--glass-solid); color: var(--ink); border: 0; box-shadow: var(--shadow);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
 }
+[data-skin=glass] .mini-txt small { color: var(--mute); }
+[data-skin=glass] .mini-dial .trk { stroke: var(--line2); }
+[data-skin=glass] .mini-btn { background: var(--cool); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 20px -4px rgba(75, 141, 255, .7); }
+[data-skin=glass] #toast {
+  background: var(--glass-solid); color: var(--ink); box-shadow: var(--shadow);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+}
+[data-skin=glass] #toast button { background: var(--on-bg); color: var(--on-ink); }
 
 /* ==========================================================================
    Cronómetro
    ========================================================================== */
-[data-skin=glass] .stage { background: #04050a; }
+[data-skin=glass] .stage { background: var(--s-bg); color: var(--s-ink); color-scheme: inherit; }
+[data-skin=glass] .stage > :not(.glow) { z-index: 1; }
 [data-skin=glass] .glow {
   background:
-    radial-gradient(40% 34% at 50% 42%, color-mix(in srgb, var(--ph) 30%, transparent), transparent 70%),
-    radial-gradient(50% 40% at 15% 100%, rgba(75, 141, 255, .26), transparent 70%),
-    radial-gradient(40% 36% at 95% 85%, rgba(255, 110, 190, .18), transparent 70%),
+    radial-gradient(40% 34% at 50% 42%, color-mix(in srgb, var(--ph) var(--s-glow), transparent), transparent 70%),
+    radial-gradient(50% 40% at 15% 100%, color-mix(in srgb, var(--rest) 24%, transparent), transparent 70%),
+    radial-gradient(40% 36% at 95% 85%, color-mix(in srgb, var(--reps) 18%, transparent), transparent 70%),
     radial-gradient(90% 60% at 50% 120%, color-mix(in srgb, var(--ph) 22%, transparent), transparent 70%);
 }
-[data-skin=glass] .stage::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-[data-skin=glass] .stage .icon {
-  border: 0; background: linear-gradient(155deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 30px -12px rgba(0, 0, 0, .7);
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-[data-skin=glass] .stage .icon:hover { background: linear-gradient(155deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07)); }
+[data-skin=glass] .st-meta { color: var(--s-mute); }
+[data-skin=glass] .stage .icon { border: 0; color: var(--s-ink); background: var(--s-btn); box-shadow: var(--s-btn-sh); backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-skin=glass] .stage .icon:hover { background: var(--s-btn-h); }
+[data-skin=glass] #fsBtn[aria-pressed=true] { background: var(--s-btn-h); }
+[data-skin=glass] #endBtn.confirm { background: color-mix(in srgb, var(--work) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--work) 50%, transparent); }
+[data-skin=glass] .st-next small, [data-skin=glass] .st-left small { color: var(--s-mute); }
 
 /* Orbe del cronómetro: toma el color de la fase y respira */
 [data-skin=glass] .st-dial .orb {
-  --a: var(--ph); --b: color-mix(in srgb, var(--ph) 35%, #4b6dff); --c: color-mix(in srgb, var(--ph) 40%, #ff7ac8);
+  --a: var(--ph); --b: color-mix(in srgb, var(--ph) 35%, var(--rest)); --c: color-mix(in srgb, var(--ph) 40%, var(--reps));
   inset: 13.5%;
   animation: orbBreath 5.5s ease-in-out infinite;
 }
-[data-skin=glass] .st-dial .orb i { opacity: .55; filter: blur(30px); }
+[data-skin=glass] .st-dial .orb i { opacity: calc(var(--orb-o) * .7); filter: blur(30px); }
 [data-skin=glass] .stage.paused .orb, [data-skin=glass] .stage.paused .orb i { animation-play-state: paused; }
-[data-skin=glass] .stage.paused .orb { filter: saturate(.5) brightness(.75); }
+[data-skin=glass] .stage.paused .orb { filter: saturate(.5) brightness(.92); }
 @keyframes orbBreath { 50% { transform: scale(1.025); } }
 [data-skin=glass] .st-dial .ticks { inset: 2.5%; -webkit-mask: radial-gradient(closest-side, transparent 93.5%, #000 94%); mask: radial-gradient(closest-side, transparent 93.5%, #000 94%); }
 [data-skin=glass] .ring-out-trk { stroke: transparent; }
-[data-skin=glass] .ring-out { stroke: rgba(255, 255, 255, .7); stroke-width: 1; }
-[data-skin=glass] .ring-trk { stroke: rgba(255, 255, 255, .06); stroke-width: 4; }
+[data-skin=glass] .ring-out { stroke: var(--s-prog-past); stroke-width: 1; }
+[data-skin=glass] .ring-trk { stroke: var(--s-trk); stroke-width: 4; }
 [data-skin=glass] .ring { stroke-width: 4; filter: drop-shadow(0 0 8px var(--ph)); }
 [data-skin=glass] .st-center { inset: 16%; }
-[data-skin=glass] .st-clock { color: #fff; text-shadow: 0 0 40px color-mix(in srgb, var(--ph) 60%, transparent), 0 4px 30px rgba(0, 0, 0, .55); font-size: clamp(76px, 20vmin, 200px); letter-spacing: -.04em; }
-[data-skin=glass] .st-clock.hot { color: #fff; }
-[data-skin=glass] .st-phase { color: #fff; text-shadow: 0 0 16px var(--ph), 0 1px 8px rgba(0, 0, 0, .6); }
-[data-skin=glass] .st-name { text-shadow: 0 2px 16px rgba(0, 0, 0, .6); }
-[data-skin=glass] .prog i { border-radius: 999px; }
-[data-skin=glass] .prog i.now { box-shadow: 0 0 12px var(--ph), 0 0 24px var(--ph); }
+[data-skin=glass] .st-clock { color: var(--orb-ink); text-shadow: 0 0 40px color-mix(in srgb, var(--ph) 55%, transparent), var(--orb-ink-sh); font-size: clamp(76px, 20vmin, 200px); letter-spacing: -.04em; }
+[data-skin=glass] .st-clock.hot { color: var(--orb-ink); }
+[data-skin=glass] .st-phase { color: var(--orb-ink); text-shadow: 0 0 16px var(--ph), var(--orb-ink-sh); }
+[data-skin=glass] .st-name { color: var(--orb-ink); text-shadow: var(--orb-ink-sh); }
+[data-skin=glass] .prog i { border-radius: 999px; background: var(--s-prog); }
+[data-skin=glass] .prog i.w { background: var(--s-prog-w); }
+[data-skin=glass] .prog i.past { background: var(--s-prog-past); }
+[data-skin=glass] .prog i.now { background: var(--ph); box-shadow: 0 0 12px var(--ph), 0 0 24px var(--ph); }
 
 /* Botón central de pausa / «Hecho»: luminoso, con el color de la fase */
 [data-skin=glass] .play {
@@ -301,39 +417,27 @@
     radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .5), transparent 50%),
     linear-gradient(140deg, color-mix(in srgb, var(--ph) 80%, #fff), var(--ph) 45%, color-mix(in srgb, var(--ph) 55%, #3a4bff));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -12px 26px -10px rgba(0, 0, 40, .45),
+    inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -12px 26px -10px rgba(0, 0, 40, .4),
     0 0 0 1px rgba(255, 255, 255, .18),
     0 0 0 10px color-mix(in srgb, var(--ph) 10%, transparent),
-    0 16px 50px -8px color-mix(in srgb, var(--ph) 80%, transparent),
-    0 0 90px -10px color-mix(in srgb, var(--ph) 70%, transparent);
+    0 16px 50px -8px color-mix(in srgb, var(--ph) 75%, transparent),
+    0 0 90px -10px color-mix(in srgb, var(--ph) 65%, transparent);
   animation: playGlow 2.8s ease-in-out infinite;
 }
-[data-skin=glass] .play svg { filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .3)); }
+[data-skin=glass] .stage[data-ph=prep] .play { --ph: color-mix(in srgb, var(--rest) 55%, var(--rrest)); }
+[data-skin=glass] .play svg { filter: drop-shadow(0 1px 6px rgba(0, 0, 0, .25)); }
 [data-skin=glass] .stage.paused .play { animation: none; }
-@keyframes playGlow {
-  50% {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -12px 26px -10px rgba(0, 0, 40, .45),
-      0 0 0 1px rgba(255, 255, 255, .22),
-      0 0 0 16px color-mix(in srgb, var(--ph) 6%, transparent),
-      0 20px 60px -6px color-mix(in srgb, var(--ph) 90%, transparent),
-      0 0 120px -6px color-mix(in srgb, var(--ph) 80%, transparent);
-  }
-}
-[data-skin=glass] .st-done .solid { background: var(--cool); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 12px 40px -10px rgba(75, 141, 255, .8); }
-[data-skin=glass] .st-done .ghost { background: rgba(255, 255, 255, .06); box-shadow: var(--edge); }
-[data-skin=glass] .st-done h2 { text-shadow: 0 0 50px rgba(69, 224, 196, .5); }
+@keyframes playGlow { 50% { filter: brightness(1.1) saturate(1.15); } }
+[data-skin=glass] .play:active { transform: scale(.94); }
+[data-skin=glass] .st-done .solid { background: var(--cool); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), var(--cool-glow); }
+[data-skin=glass] .st-done .ghost { background: var(--s-btn); color: var(--s-ink); box-shadow: var(--s-btn-sh); }
+[data-skin=glass] .st-done :is(.sub, .kicker) { color: var(--s-mute); }
+[data-skin=glass] .st-done h2 { text-shadow: 0 0 50px color-mix(in srgb, var(--rrest) 50%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   [data-skin=glass] body::before, [data-skin=glass] .orb, [data-skin=glass] .orb i, [data-skin=glass] .cta, [data-skin=glass] .play { animation: none !important; }
 }
 
-/* Dos puntos del reloj: dos puntos redondos que casan con la tipografía de puntos */
-[data-skin=glass] .col {
-  display: inline-block; width: .3em; height: .7em; vertical-align: baseline; overflow: hidden;
-  -webkit-text-fill-color: transparent; text-shadow: none;
-  background:
-    radial-gradient(circle at 50% 28%, currentColor .045em, transparent .054em),
-    radial-gradient(circle at 50% 86%, currentColor .045em, transparent .054em);
-  filter: drop-shadow(0 0 .08em currentColor);
-}
+/* En claro el reloj no lleva halo de color: los puntos se leen más nítidos */
+[data-skin=glass][data-mode=light] .st-clock { text-shadow: var(--orb-ink-sh); }
+[data-skin=glass][data-mode=light] .hd-time { text-shadow: none; }
