@@ -470,3 +470,24 @@
 /* Franja de las tarjetas de rutina: el mismo degradado fundido */
 [data-skin=glass] .rcard .strip { background: var(--lg); border-radius: 99px; filter: blur(.6px); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--rest) 50%, transparent); }
 [data-skin=glass] .rcard .strip i { visibility: hidden; }
+
+/* ---------- Paleta de la sesión: esfuerzo cálido, descanso de cristal ----------
+   Trabajo coral y repeticiones rosa; el descanso es cristal translúcido y
+   entre rondas, un toque menta. La mezcla se hace en OKLab para que no se ensucie. */
+@supports (background: linear-gradient(in oklab, red, blue)) {
+  :root[data-skin=glass] { --cgi: in oklab,; --cgi-l: in oklab; }
+}
+:root[data-skin=glass] {
+  --work: #ff7f5c; --reps: #ff7fbf; --rest: #a9bcff; --rrest: #7fe6cf;
+  --seg-rest: rgba(225, 232, 255, .30); --seg-rrest: rgba(130, 230, 210, .55); --seg-prep: rgba(225, 232, 255, .16);
+}
+:root[data-skin=glass][data-mode=light] {
+  --work: #ff6f45; --reps: #ef5fa8; --rest: #6f86c9; --rrest: #1fb998;
+  --seg-rest: rgba(110, 120, 160, .20); --seg-rrest: rgba(30, 185, 155, .45); --seg-prep: rgba(110, 120, 160, .12);
+}
+/* El orbe de la portada queda neutro: el color de la sesión vive en el anillo */
+[data-skin=glass] .hero-dial .orb i { opacity: .2; }
+[data-skin=glass] .hero-dial .orb { box-shadow: var(--orb-rim), 0 0 60px -20px color-mix(in srgb, var(--work) 40%, transparent); }
+/* Leyenda con los mismos tonos del anillo */
+[data-skin=glass] .legend .lg.rest::before { background: var(--seg-rest); box-shadow: inset 0 0 0 1px var(--line2); }
+[data-skin=glass] .legend .lg.rrest::before { background: var(--seg-rrest); box-shadow: none; }

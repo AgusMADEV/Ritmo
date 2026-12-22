@@ -360,7 +360,7 @@ document.addEventListener('visibilitychange', () => { if (running && document.vi
 /* ---------- Portada: dial de la sesión ---------- */
 const HC = 2 * Math.PI * 88;
 /* Degradado continuo de la sesión: un color por tramo, en orden, fundiéndose con el siguiente (estilo cristal) */
-const SEGC = { work: 'var(--work)', rest: 'var(--rest)', rrest: 'var(--rrest)', reps: 'var(--reps)', prep: 'var(--seg-prep, var(--line2))' };
+const SEGC = { work: 'var(--seg-work, var(--work))', rest: 'var(--seg-rest, var(--rest))', rrest: 'var(--seg-rrest, var(--rrest))', reps: 'var(--seg-reps, var(--reps))', prep: 'var(--seg-prep, var(--line2))' };
 function fuseStops(s) {
   const tot = s.reduce((a, x) => a + D(x), 0) || 1, col = x => SEGC[x.reps ? 'reps' : x.t];
   if (!s.length) return `${SEGC.prep} 0%, ${SEGC.prep} 100%`;
@@ -382,7 +382,7 @@ function renderHero() {
   if (key === arcKey) return;
   arcKey = key;
   const fuse = $('heroDial').querySelector('.fuse');
-  fuse.style.setProperty('--cg', `conic-gradient(${fuseStops(s)})`);
+  fuse.style.setProperty('--cg', `conic-gradient(var(--cgi,) ${fuseStops(s)})`);
   if (!reduceMotion.matches) { fuse.classList.remove('draw'); void fuse.offsetWidth; fuse.classList.add('draw'); }
   const tot = s.reduce((a, x) => a + D(x), 0) || 1, gap = s.length > 1 ? Math.min(2.4, HC / s.length * .35) : 0;
   let off = 0;
@@ -490,7 +490,7 @@ function card(name, r, attrs, del) {
   return `<article class="rcard">
     <h3>${esc(name)}</h3>
     <p>${r.rounds} ${r.rounds === 1 ? 'ronda' : 'rondas'} · ${exN} ${exN === 1 ? 'ejercicio' : 'ejercicios'}${t.n ? ' · ' + t.n + ' series por reps' : ''}</p>
-    <div class="strip" aria-hidden="true" style="--lg: linear-gradient(90deg, ${fuseStops(s)})">${s.map(x => `<i class="${x.reps ? 'reps' : x.t}" style="flex:${D(x) / tot}"></i>`).join('')}</div>
+    <div class="strip" aria-hidden="true" style="--lg: linear-gradient(90deg var(--cgi-l,), ${fuseStops(s)})">${s.map(x => `<i class="${x.reps ? 'reps' : x.t}" style="flex:${D(x) / tot}"></i>`).join('')}</div>
     <div class="row"><span class="big">${tm(fmt(t.w + t.r))}${t.n ? '+' : ''}</span><button class="solid" ${attrs}>Usar</button></div>
     ${del ? `<button class="del" ${del} aria-label="Borrar ${esc(name)}"><svg><use href="#i-x"/></svg></button>` : ''}
   </article>`;
