@@ -441,3 +441,31 @@
 /* En claro el reloj no lleva halo de color: los puntos se leen más nítidos */
 [data-skin=glass][data-mode=light] .st-clock { text-shadow: var(--orb-ink-sh); }
 [data-skin=glass][data-mode=light] .hd-time { text-shadow: none; }
+
+/* ---------- Anillo de la sesión fundido ----------
+   Un color por tramo, en el orden de la sesión, que se funde con el siguiente.
+   Dos capas: un halo muy desenfocado y un núcleo suave. */
+@property --sweep { syntax: '<angle>'; inherits: true; initial-value: 360deg; }
+:root[data-skin=glass] { --seg-prep: rgba(232, 235, 246, .55); }
+:root[data-skin=glass][data-mode=light] { --seg-prep: rgba(135, 144, 176, .55); }
+[data-skin=glass] .hero-dial svg { display: none; }
+[data-skin=glass] .fuse { display: block; position: absolute; inset: 0; pointer-events: none; }
+[data-skin=glass] .fuse b { position: absolute; inset: 0; }
+[data-skin=glass] .fuse i {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: var(--cg, conic-gradient(var(--line2), var(--line2)));
+  -webkit-mask: var(--ring), conic-gradient(#000 var(--sweep), transparent 0);
+  mask: var(--ring), conic-gradient(#000 var(--sweep), transparent 0);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+[data-skin=glass] .fuse .glow { filter: blur(14px) saturate(1.3); opacity: .75; }
+[data-skin=glass] .fuse .glow i { --ring: radial-gradient(closest-side, transparent 78%, #000 84%, #000 92%, transparent 98%); }
+[data-skin=glass] .fuse .core { filter: blur(2.5px) saturate(1.15); }
+[data-skin=glass] .fuse .core i { --ring: radial-gradient(closest-side, transparent 84.5%, #000 86%, #000 90%, transparent 91.5%); }
+[data-skin=glass][data-mode=light] .fuse .glow { opacity: .55; }
+[data-skin=glass] .fuse.draw { animation: sweep 1.1s var(--ease) both; }
+@keyframes sweep { from { --sweep: 0deg; } to { --sweep: 360deg; } }
+
+/* Franja de las tarjetas de rutina: el mismo degradado fundido */
+[data-skin=glass] .rcard .strip { background: var(--lg); border-radius: 99px; filter: blur(.6px); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--rest) 50%, transparent); }
+[data-skin=glass] .rcard .strip i { visibility: hidden; }

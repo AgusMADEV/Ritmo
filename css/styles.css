@@ -470,7 +470,7 @@ html[data-vt=skin]::view-transition-new(root) { animation: skinIn .7s var(--ease
 @keyframes skinOut { to { opacity: 0; filter: blur(12px); } }
 @keyframes skinIn { from { opacity: 0; filter: blur(12px); } }
 /* Piezas decorativas que solo usa el estilo cristal */
-.orb, .ticks { display: none; }
+.orb, .ticks, .fuse { display: none; }
 @keyframes reveal {
   from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%)); }
   to { clip-path: circle(var(--vr, 150vmax) at var(--vx, 50%) var(--vy, 50%)); }
