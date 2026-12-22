@@ -15,7 +15,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@100,500..900&display=swap&text=0123456789%2B" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/glass.css">
+<script>
+  // Estilo visual elegido (o ?skin=glass|classic en la URL), antes de pintar para que no parpadee
+  try {
+    const q = new URLSearchParams(location.search).get('skin');
+    const p = JSON.parse(localStorage.getItem('ritmo.prefs') || '{}');
+    if (q) { p.skin = q; localStorage.setItem('ritmo.prefs', JSON.stringify(p)); }
+    if (p.skin === 'glass') document.documentElement.dataset.skin = 'glass';
+  } catch {}
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -72,6 +83,7 @@
           </div>
         </div>
         <button class="hero-dial" id="heroDial" aria-label="Empezar entrenamiento">
+          <span class="orb" aria-hidden="true"><i></i><i></i><i></i></span><span class="ticks" aria-hidden="true"></span>
           <svg viewBox="0 0 200 200" aria-hidden="true"><g id="arcs" transform="rotate(-90 100 100)"></g></svg>
           <span class="hd-center"><span class="hd-time" id="hdTime">0:00</span><span class="hd-lbl">duración</span></span>
         </button>
@@ -152,6 +164,10 @@
           </div>
           <p class="hint" id="accMsg" role="status"></p>
         </section>
+        <section class="panel" aria-labelledby="hLook">
+          <div class="panel-head"><h2 id="hLook">Apariencia</h2></div>
+          <div class="field-row look"><div><b>Estilo</b><small>Clásico, o cristal: degradados suaves, cristal y un botón luminoso</small></div><div class="seg" id="skinSeg" role="group" aria-label="Estilo"><button data-skin="classic" aria-pressed="true">Clásico</button><button data-skin="glass" aria-pressed="false">Cristal</button></div></div>
+        </section>
         <section class="panel" aria-labelledby="hSnd">
           <div class="panel-head"><h2 id="hSnd">Durante el entreno</h2></div>
           <label class="switch"><span><b>Pitidos</b><small>En los últimos 3 segundos y al cambiar de fase</small></span><input type="checkbox" id="optBeep"><i></i></label>
@@ -191,6 +207,7 @@
   </div>
   <div class="st-main">
     <div class="st-dial" id="stageDial">
+      <span class="orb" aria-hidden="true"><i></i><i></i><i></i></span><span class="ticks" aria-hidden="true"></span>
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <circle class="ring-out-trk" cx="100" cy="100" r="96"/>
         <circle class="ring-out" id="ringOut" cx="100" cy="100" r="96" pathLength="1000"/>

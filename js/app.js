@@ -3,6 +3,9 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), x = s % 60; return m + ':' + String(x).padStart(2, '0'); };
+// Tiempos con los dos puntos en su propio span (el estilo cristal los dibuja como dos puntos redondos)
+const tm = s => String(s).replace(/:/g, '<span class="col">:</span>');
+const setT = (el, s) => { if (el._t !== s) { el._t = s; el.innerHTML = tm(s); } };
 const parse = v => { v = String(v).trim(); if (!v) return 0; if (v.includes(':')) { const [m, s] = v.split(':'); return Math.max(0, (parseInt(m) || 0) * 60 + (parseInt(s) || 0)); } return Math.max(0, parseInt(v) || 0); };
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -27,6 +30,21 @@ async function dropRoutine(id) { if (colR) { try { await colR.doc(id).delete(); 
 const prefs = { beep: true, voice: true, vibe: true, ...store.get('ritmo.prefs', {}) };
 prefs.sysfs ??= false; // pantalla completa del sistema: opcional (su cambio de tamaño no se puede animar)
 delete prefs.fs;
+prefs.skin ??= 'classic';
+function setSkin(k) {
+  prefs.skin = k; store.set('ritmo.prefs', prefs);
+  const apply = () => {
+    if (k === 'glass') document.documentElement.dataset.skin = 'glass'; else delete document.documentElement.dataset.skin;
+    document.querySelectorAll('#skinSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === k));
+    document.querySelector('meta[name=theme-color]').content = k === 'glass' ? '#07080d' : '#0a0a0b';
+  };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState === 'visible') {
+    document.documentElement.dataset.vt = 'skin';
+    document.startViewTransition(apply).finished.finally(() => delete document.documentElement.dataset.vt);
+  } else apply();
+}
+document.querySelectorAll('#skinSeg button').forEach(b => b.onclick = () => b.dataset.skin !== prefs.skin && setSkin(b.dataset.skin));
+document.querySelectorAll('#skinSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === prefs.skin));
 for (const [id, k] of [['optBeep', 'beep'], ['optVoice', 'voice'], ['optVibe', 'vibe'], ['optFs', 'sysfs']]) {
   $(id).checked = prefs[k];
   $(id).onchange = e => { prefs[k] = e.target.checked; store.set('ritmo.prefs', prefs); };
@@ -127,7 +145,7 @@ function draw() {
     const shown = s.reps ? '×' + s.reps : fmt(Math.ceil(left - 1e-9));
     const clock = $('clock');
     if (shown !== lastShown) {
-      clock.textContent = shown; lastShown = shown;
+      setT(clock, shown); lastShown = shown;
       clock.classList.toggle('hot', !s.reps && running && left <= 3.05);
       if (!s.reps && left <= 3.05 && !reduceMotion.matches) { clock.classList.remove('tick'); void clock.offsetWidth; clock.classList.add('tick'); }
     }
@@ -145,7 +163,7 @@ function draw() {
     $('next').textContent = nx ? (s.t === 'work' ? label(nx) : nw ? label(nw) : label(nx)) : 'Último esfuerzo';
     const rem = segs.slice(idx + 1), open = rem.filter(x => x.reps).length + (s.reps ? 1 : 0);
     const finLeft = rem.reduce((a, x) => a + (x.reps ? 0 : x.d), 0) + (s.reps ? 0 : left);
-    $('leftLbl').textContent = fmt(finLeft) + (open ? ' + ' + open + (open === 1 ? ' serie' : ' series') : '');
+    setT($('leftLbl'), fmt(finLeft) + (open ? ' + ' + open + (open === 1 ? ' serie' : ' series') : ''));
     $('roundLbl').textContent = 'Ronda ' + s.r + ' de ' + R.rounds;
     $('exLbl').textContent = 'Ejercicio ' + (s.i + 1) + ' de ' + exN;
     const doneMode = running && s.reps;
@@ -153,7 +171,7 @@ function draw() {
     $('playLbl').textContent = doneMode ? 'Hecho' : '';
     $('play').setAttribute('aria-label', doneMode ? 'Serie hecha' : running ? 'Pausar' : 'Seguir');
     // mini reproductor
-    $('miniTime').textContent = s.reps ? '×' + s.reps : fmt(Math.ceil(left - 1e-9));
+    setT($('miniTime'), s.reps ? '×' + s.reps : fmt(Math.ceil(left - 1e-9)));
     $('miniName').textContent = (running ? '' : 'En pausa · ') + (s.t === 'work' || s.t === 'prep' ? s.n : LBL[s.t]);
     $('miniPlay').innerHTML = `<svg><use href="#i-${running ? 'pause' : 'play'}"/></svg>`;
     $('mini').style.setProperty('--ph', `var(--${s.reps ? 'reps' : s.t === 'prep' ? 'prep' : s.t})`);
@@ -286,7 +304,7 @@ addEventListener('popstate', () => { if (stageOpen) doClose(); });
 
 function showDone() {
   const st = $('stage');
-  $('doneTime').textContent = fmt(lastRec?.dur || 0);
+  setT($('doneTime'), fmt(lastRec?.dur || 0));
   $('doneSub').textContent = lastRec ? `${lastRec.rounds} de ${lastRec.roundsTotal} rondas · trabajo ${fmt(lastRec.work)} · guardado en tu historial` : '';
   $('done').hidden = false;
   st.dataset.ph = 'done';
@@ -338,9 +356,9 @@ function renderHero() {
   const s = build(), t = totals(s), exN = R.ex.filter(isOn).length;
   $('rTitle').textContent = R.name || 'Rutina personalizada';
   $('rSub').textContent = `${R.rounds} ${R.rounds === 1 ? 'ronda' : 'rondas'} · ${exN} ${exN === 1 ? 'ejercicio' : 'ejercicios'}`;
-  $('sumTotal').textContent = fmt(t.w + t.r); $('sumWork').textContent = fmt(t.w); $('sumRest').textContent = fmt(t.r);
+  setT($('sumTotal'), fmt(t.w + t.r)); setT($('sumWork'), fmt(t.w)); setT($('sumRest'), fmt(t.r));
   $('sumRepsBox').hidden = !t.n; $('sumReps').textContent = t.n;
-  $('hdTime').textContent = fmt(t.w + t.r) + (t.n ? '+' : '');
+  setT($('hdTime'), fmt(t.w + t.r) + (t.n ? '+' : ''));
   $('exCount').textContent = exN + (exN === 1 ? ' ejercicio' : ' ejercicios');
   for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.p === R.name));
   const key = s.map(x => x.t + D(x)).join();
@@ -453,7 +471,7 @@ function card(name, r, attrs, del) {
     <h3>${esc(name)}</h3>
     <p>${r.rounds} ${r.rounds === 1 ? 'ronda' : 'rondas'} · ${exN} ${exN === 1 ? 'ejercicio' : 'ejercicios'}${t.n ? ' · ' + t.n + ' series por reps' : ''}</p>
     <div class="strip" aria-hidden="true">${s.map(x => `<i class="${x.reps ? 'reps' : x.t}" style="flex:${D(x) / tot}"></i>`).join('')}</div>
-    <div class="row"><span class="big">${fmt(t.w + t.r)}${t.n ? '+' : ''}</span><button class="solid" ${attrs}>Usar</button></div>
+    <div class="row"><span class="big">${tm(fmt(t.w + t.r))}${t.n ? '+' : ''}</span><button class="solid" ${attrs}>Usar</button></div>
     ${del ? `<button class="del" ${del} aria-label="Borrar ${esc(name)}"><svg><use href="#i-x"/></svg></button>` : ''}
   </article>`;
 }
@@ -532,7 +550,7 @@ function renderHist() {
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
   const week = hist.filter(h => h.at >= monday.getTime());
-  $('kWeek').textContent = week.length; $('kTime').textContent = fmt(week.reduce((a, h) => a + (h.dur || 0), 0)); $('kAll').textContent = hist.length;
+  $('kWeek').textContent = week.length; setT($('kTime'), fmt(week.reduce((a, h) => a + (h.dur || 0), 0))); $('kAll').textContent = hist.length;
   const days = new Set(hist.map(h => dayKey(h.at))); let streak = 0; const d = new Date(today);
   if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
   while (days.has(dayKey(d))) { streak++; d.setDate(d.getDate() - 1); }
@@ -545,7 +563,7 @@ function renderHist() {
     const dt = new Date(h.at), when = dt.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + dt.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
     const rows = (h.ex || []).map(e => `<tr><td>${esc(e.n)}</td><td>${e.sets} ${e.sets === 1 ? 'serie' : 'series'} · ${e.m === 'r' ? esc(e.reps) + ' reps · media ' + fmt(e.t / e.sets) : fmt(e.t)}</td></tr>`).join('');
     return `<li><div class="hhead"><div class="t"><b>${esc(h.name)}</b><span>${esc(when)} · ${esc(h.rounds)}/${esc(h.roundsTotal)} rondas · trabajo ${fmt(h.work)}</span></div>
-      <span class="badge ${h.done ? '' : 'part'}">${h.done ? 'Completa' : 'Incompleta'}</span><span class="d">${fmt(h.dur)}</span>
+      <span class="badge ${h.done ? '' : 'part'}">${h.done ? 'Completa' : 'Incompleta'}</span><span class="d">${tm(fmt(h.dur))}</span>
       <button class="del" data-del="${esc(h.id)}" aria-label="Borrar sesión"><svg><use href="#i-x"/></svg></button></div>
       ${rows ? `<details><summary>Detalle por ejercicio</summary><table>${rows}</table></details>` : ''}</li>`;
   }).join('');
