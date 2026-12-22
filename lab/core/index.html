@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>Ritmo · Liquid Core</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@100,500..900&display=swap&text=0123456789%2B%C3%97" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #05060b; --ink: #f5f6fa; --mute: rgba(232, 236, 250, .62); --dim: rgba(232, 236, 250, .4);
+  --c-work: #ff7f5c; --c-reps: #ff7fbf; --c-rest: #e6e9f4; --c-rrest: #ade7e0; --c-prep: #8f98b8; --ph: #8f98b8;
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .06));
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); overflow: hidden; font: 16px/1.4 Geist, ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.num { font-family: Doto, Geist, monospace; font-weight: 700; font-variation-settings: 'ROND' 100; letter-spacing: -.01em; }
+.col { display: inline-block; width: .3em; height: .7em; vertical-align: baseline; overflow: hidden; text-shadow: none; -webkit-text-fill-color: transparent;
+  background: radial-gradient(circle at 50% 28%, currentColor .045em, transparent .055em), radial-gradient(circle at 50% 86%, currentColor .045em, transparent .055em); }
+.pill { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--glass); box-shadow: var(--edge), 0 20px 40px -20px #000;
+  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); overflow-x: auto; scrollbar-width: none; max-width: calc(100vw - 20px); }
+.pill::-webkit-scrollbar { display: none; }
+.pill button { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--mute); transition: background .25s, color .25s; }
+.pill button[aria-pressed=true] { color: var(--bg); background: var(--ink); }
+.pill .lbl { flex: none; align-self: center; padding: 0 6px 0 10px; font-size: 12px; color: var(--dim); }
+
+header { position: fixed; z-index: 5; left: 0; right: 0; top: calc(10px + env(safe-area-inset-top)); display: grid; justify-items: center; gap: 8px; padding: 0 10px; }
+header h1 { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+header h1 b { color: var(--ink); font-weight: 600; }
+
+.ro { position: fixed; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; text-align: center; pointer-events: none; text-shadow: 0 2px 18px rgba(0, 0, 0, .7); }
+.ro .ph { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--mute); }
+.ro .clock { font-size: clamp(50px, 9.5vmin, 88px); line-height: 1; margin: 6px 0 2px; }
+.ro .name { font-size: clamp(15px, 2.3vmin, 20px); letter-spacing: -.01em; max-width: 13em; }
+.ro .meta { margin-top: 10px; font-size: 12.5px; color: var(--dim); }
+
+.ctrls { position: fixed; z-index: 5; left: 50%; translate: -50% 0; bottom: calc(22px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 14px; }
+.ctrls .ic { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--glass); box-shadow: var(--edge); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.ctrls svg { width: 20px; height: 20px; }
+.play { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; color: #0b0d16;
+  background: radial-gradient(120% 120% at 30% 18%, rgba(255, 255, 255, .7), transparent 45%), var(--ph);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 12px 40px -6px var(--ph), 0 0 0 6px color-mix(in srgb, var(--ph) 18%, transparent); transition: background .6s, box-shadow .6s, transform .15s; }
+.play:active { transform: scale(.94); }
+.play svg { width: 28px; height: 28px; }
+.reps { position: fixed; z-index: 5; left: 50%; translate: -50% 0; bottom: calc(110px + env(safe-area-inset-bottom)); height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 600; font-size: 15px;
+  color: #0b0d16; background: var(--c-reps); box-shadow: 0 10px 30px -8px var(--c-reps); display: none; }
+body[data-reps] .reps { display: block; }
+
+.side { position: fixed; z-index: 4; display: grid; gap: 8px; }
+.side.l { left: calc(14px + env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom)); }
+.side .pill { flex-wrap: wrap; border-radius: 22px; max-width: 330px; }
+.layers button::before { content: attr(data-n); display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 6px; border-radius: 50%; font-size: 10px; background: rgba(255, 255, 255, .12); }
+.layers button[aria-pressed=true]::before { background: rgba(0, 0, 0, .14); }
+@media (max-width: 760px) {
+  .side.l { left: 10px; right: 10px; bottom: auto; top: calc(96px + env(safe-area-inset-top)); }
+  .side .pill { max-width: none; flex-wrap: nowrap; border-radius: 999px; }
+  .side .opts { display: none; }
+  body.more .side .opts { display: flex; }
+}
+.more-btn { display: none; }
+@media (max-width: 760px) { .more-btn { display: block; } }
+@media (max-width: 480px) { .ro .clock { font-size: 42px; } .ro .ph { font-size: 10.5px; } .ro .name { font-size: 14px; max-width: 9em; } .ro .meta { display: none; } }
+.fail { position: fixed; inset: 0; display: none; place-content: center; text-align: center; padding: 30px; color: var(--mute); }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<header>
+  <h1><b>Liquid Core</b> · prototipo</h1>
+  <nav class="pill" id="routines" aria-label="Rutina"></nav>
+</header>
+
+<div class="ro" id="ro"></div>
+<button class="reps" id="repsBtn">Hecho</button>
+
+<div class="side l">
+  <nav class="pill layers" id="layers" aria-label="Capas del motor">
+    <span class="lbl">Capas</span>
+    <button data-l="geometry" data-n="1">Geometría</button><button data-l="glass" data-n="2">Cristal</button><button data-l="fluid" data-n="3">Fluido</button>
+    <button data-l="segments" data-n="4">Segmentos</button><button data-l="engine" data-n="5">Motor</button><button data-l="motion" data-n="6">Deformación</button>
+  </nav>
+  <nav class="pill opts" aria-label="Opciones">
+    <span class="lbl">Velocidad</span><button data-sp="1">×1</button><button data-sp="10">×10</button><button data-sp="30">×30</button>
+    <span class="lbl">Paleta</span><button data-pal="Ritmo">Ritmo</button><button data-pal="Referencia">Referencia</button>
+  </nav>
+</div>
+
+<div class="ctrls">
+  <button class="ic" id="prev" aria-label="Fase anterior"><svg viewBox="0 0 24 24"><path d="M18 6.5v11a.8.8 0 0 1-1.25.66L9 12.66a.8.8 0 0 1 0-1.32l7.75-5.5A.8.8 0 0 1 18 6.5Z" fill="currentColor"/><rect x="5.3" y="5.5" width="2.2" height="13" rx="1" fill="currentColor"/></svg></button>
+  <button class="play" id="play" aria-label="Empezar"><svg viewBox="0 0 24 24" id="pIco"></svg></button>
+  <button class="ic" id="next" aria-label="Fase siguiente"><svg viewBox="0 0 24 24"><path d="M6 6.5v11a.8.8 0 0 0 1.25.66L15 12.66a.8.8 0 0 0 0-1.32L7.25 5.84A.8.8 0 0 0 6 6.5Z" fill="currentColor"/><rect x="16.5" y="5.5" width="2.2" height="13" rx="1" fill="currentColor"/></svg></button>
+  <button class="ic more-btn" id="more" aria-label="Más opciones"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg></button>
+</div>
+<div class="fail" id="fail">Este navegador no puede mostrar WebGL.</div>
+
+<script type="module">
+import { Timer, buildPlan, PRESETS } from './engine/timer.js';
+import { LiquidCore, PALETTES } from './engine/core.js';
+
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+const fmt = s => { s = Math.max(0, Math.ceil(s - 1e-9)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const tm = s => s.replace(/:/g, '<span class="col">:</span>');
+const LBL = { work: 'Trabajo', reps: 'Repeticiones', rest: 'Descanso', rrest: 'Entre rondas', prep: 'Preparados' };
+const kindOf = s => s.reps ? 'reps' : s.t;
+const q = new URLSearchParams(location.search);
+
+let routine = PRESETS[q.get('r')] ? q.get('r') : 'Circuito HIIT';
+const timer = new Timer(buildPlan(PRESETS[routine]));
+let core;
+try { core = new LiquidCore($('#gl'), { shape: 'ring', palette: PALETTES[q.get('pal')] ? q.get('pal') : 'Ritmo' }); }
+catch (e) { $('#fail').style.display = 'grid'; throw e; }
+core.bind(timer);
+
+/* ---------- Lectura en HTML ---------- */
+const ICO = { play: '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>' };
+let lastHTML = '';
+function draw() {
+  const s = timer.snapshot(), P = PALETTES[core.pal], R = PRESETS[routine];
+  let h;
+  if (s.state === 'idle') h = `<span class="ph">Duración</span><span class="clock num">${tm(fmt(timer.total))}${timer.hasReps ? '+' : ''}</span><span class="name">${routine}</span><span class="meta">${R.rounds} rondas · ${R.ex.length} ${R.ex.length === 1 ? 'ejercicio' : 'ejercicios'}</span>`;
+  else if (s.state === 'done') h = `<span class="ph">Completado</span><span class="clock num">${tm(fmt(timer.total))}</span><span class="name">Buen trabajo</span><span class="meta">${routine}</span>`;
+  else {
+    const k = kindOf(s.seg), nx = s.next;
+    h = `<span class="ph">${s.state === 'paused' ? 'En pausa · ' : ''}${LBL[k]}</span><span class="clock num">${s.seg.reps ? '×' + s.seg.reps : tm(fmt(s.left))}</span>`
+      + `<span class="name">${k === 'rest' || k === 'rrest' ? 'Respira' : k === 'prep' ? 'Empieza con ' + s.seg.n : s.seg.n}</span>`
+      + `<span class="meta">Ronda ${s.seg.r} de ${R.rounds}${nx ? ' · después: ' + (nx.t === 'work' ? nx.n : LBL[nx.t].toLowerCase()) : ''}</span>`;
+  }
+  if (h !== lastHTML) { $('#ro').innerHTML = h; lastHTML = h; }
+  const ph = s.state === 'running' || s.state === 'paused' ? P[kindOf(s.seg)] : '#57d9c6';
+  document.body.style.setProperty('--ph', ph);
+  $('#pIco').innerHTML = s.state === 'running' ? ICO.pause : ICO.play;
+  $('#play').setAttribute('aria-label', s.state === 'running' ? 'Pausar' : 'Empezar');
+  document.body.toggleAttribute('data-reps', s.state === 'running' && !!s.seg.reps);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* ---------- Controles ---------- */
+$('#play').onclick = () => timer.toggle();
+$('#next').onclick = () => timer.next();
+$('#prev').onclick = () => timer.prev();
+$('#repsBtn').onclick = () => timer.repsDone();
+$('#more').onclick = () => document.body.classList.toggle('more');
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); timer.toggle(); }
+  if (e.key === 'ArrowRight') timer.next(); if (e.key === 'ArrowLeft') timer.prev();
+});
+function setRoutine(r) {
+  routine = r; timer.load(buildPlan(PRESETS[r]));
+  $$('#routines button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
+}
+$('#routines').innerHTML = Object.keys(PRESETS).map(r => `<button data-r="${r}">${r}</button>`).join('');
+$$('#routines button').forEach(b => b.onclick = () => setRoutine(b.dataset.r));
+$$('#layers [data-l]').forEach(b => {
+  b.setAttribute('aria-pressed', core.layers[b.dataset.l]);
+  b.onclick = () => { const k = b.dataset.l; core.layers[k] = !core.layers[k]; b.setAttribute('aria-pressed', core.layers[k]); };
+});
+function setSpeed(v) { timer.speed = v; $$('[data-sp]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.sp === v)); }
+$$('[data-sp]').forEach(b => b.onclick = () => setSpeed(+b.dataset.sp));
+function setPal(p) { core.setPalette(p); for (const [k, v] of Object.entries(PALETTES[p])) document.documentElement.style.setProperty('--c-' + k, v); $$('[data-pal]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pal === p)); }
+$$('[data-pal]').forEach(b => b.onclick = () => setPal(b.dataset.pal));
+setRoutine(routine); setSpeed(+q.get('sp') || 1); setPal(core.pal);
+for (const l of (q.get('off') || '').split(',').filter(Boolean)) $(`[data-l=${l}]`)?.click();
+for (const l of (q.get('on') || '').split(',').filter(Boolean)) { if (!core.layers[l]) $(`[data-l=${l}]`)?.click(); }
+// Para capturas y pruebas: ?go=segundos arranca y avanza la sesión hasta ese punto
+if (q.get('go')) { timer.start(); timer.speed = 1; let left = +q.get('go'); while (left > 0) { const d = Math.min(.25, left); timer.tick(d); left -= d; } setSpeed(+q.get('sp') || 1); if (q.get('paused')) timer.pause(); }
+</script>
+</body>
+</html>
