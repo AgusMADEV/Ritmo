@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>Ritmo · laboratorio de cristal líquido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@100,500..900&display=swap&text=0123456789%2B%C3%97" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Laboratorio: cronómetro de cristal líquido en WebGL (Three.js + GLSL).
+   El 3D va en el canvas; tipografía y controles siguen siendo HTML.
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #05060b; --ink: #f5f6fa; --mute: rgba(232, 236, 250, .62); --dim: rgba(232, 236, 250, .4);
+  --c-work: #ff7f5c; --c-reps: #ff7fbf; --c-rest: #e6e9f4; --c-rrest: #ade7e0; --c-prep: #8f98b8;
+  --glass: linear-gradient(155deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .06));
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); overflow: hidden; font: 16px/1.4 Geist, ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.vig { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, .55)); }
+.num { font-family: Doto, Geist, monospace; font-weight: 700; font-variation-settings: 'ROND' 100; letter-spacing: -.01em; }
+.col { display: inline-block; width: .3em; height: .7em; vertical-align: baseline; overflow: hidden; text-shadow: none; -webkit-text-fill-color: transparent;
+  background: radial-gradient(circle at 50% 28%, currentColor .045em, transparent .055em), radial-gradient(circle at 50% 86%, currentColor .045em, transparent .055em); }
+
+/* Barra */
+.bar { position: fixed; z-index: 5; left: 50%; top: calc(10px + env(safe-area-inset-top)); translate: -50% 0; display: flex; gap: 4px; padding: 5px; border-radius: 999px;
+  max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none; background: var(--glass); box-shadow: var(--edge), 0 20px 40px -20px #000;
+  backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); }
+.bar::-webkit-scrollbar { display: none; }
+.bar button { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--mute); transition: background .25s, color .25s; }
+.bar button[aria-pressed=true] { color: #fff; background: radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .38), transparent 50%), linear-gradient(140deg, #57d9c6, #2a9d8c); }
+.bar .sep { width: 1px; margin: 6px 2px; background: rgba(255, 255, 255, .14); flex: none; }
+
+/* Lectura central */
+.ro { position: fixed; z-index: 3; left: 50%; top: var(--ro-top, 50%); translate: -50% -50%; display: grid; justify-items: center; text-align: center; pointer-events: none;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .7); transition: top .9s cubic-bezier(.65, 0, .35, 1); }
+.ro .ph { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+.ro .clock { font-size: clamp(54px, 10vmin, 92px); line-height: 1; margin: 6px 0 2px; }
+.ro .name { font-size: clamp(16px, 2.4vmin, 21px); letter-spacing: -.01em; }
+.ro .dashes { display: flex; gap: 6px; margin: 12px 0 8px; }
+.ro .dashes i { width: 18px; height: 5px; border-radius: 5px; background: var(--c); box-shadow: 0 0 10px -1px var(--c); opacity: .9; }
+.ro .dashes i:first-child { width: 28px; }
+.ro .meta { font-size: 12.5px; color: var(--dim); }
+body[data-k=onda] { --ro-top: 30%; }
+@media (max-width: 480px) { .ro .clock { font-size: 46px; } .ro .ph { font-size: 11px; } .ro .name { font-size: 15px; } .ro .dashes { margin: 8px 0 6px; } .ro .meta { font-size: 11px; } body[data-k=onda] { --ro-top: 34%; } }
+
+/* Controles de la simulación */
+.ctrls { position: fixed; z-index: 5; right: calc(16px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+.ctrls button { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--glass); box-shadow: var(--edge); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.ctrls button svg { width: 18px; height: 18px; }
+.ctrls .speed { width: auto; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.note { position: fixed; z-index: 4; left: calc(18px + env(safe-area-inset-left)); bottom: calc(22px + env(safe-area-inset-bottom)); max-width: min(46ch, 52vw); font-size: 12.5px; color: var(--dim); }
+.note b { color: var(--mute); font-weight: 500; }
+@media (max-width: 640px) { .note { display: none; } .ctrls { left: 50%; right: auto; translate: -50% 0; } }
+.fail { position: fixed; inset: 0; display: none; place-content: center; text-align: center; padding: 30px; color: var(--mute); }
+</style>
+</head>
+<body data-k="anillo">
+<canvas id="gl"></canvas>
+<div class="vig"></div>
+
+<nav class="bar" aria-label="Diseños">
+  <button data-k="anillo">Anillo</button><button data-k="trebol">Trébol</button><button data-k="orbitas">Órbitas</button><button data-k="onda">Onda</button><button data-k="perlas">Perlas</button>
+  <span class="sep"></span>
+  <button id="palBtn" aria-label="Cambiar paleta">Paleta: Ritmo</button>
+</nav>
+
+<div class="ro" id="ro"></div>
+
+<p class="note" id="note"></p>
+<div class="ctrls">
+  <button class="speed" id="speed" aria-label="Velocidad de la simulación">×5</button>
+  <button id="toggle" aria-label="Pausar"><svg viewBox="0 0 24 24" id="tIco"></svg></button>
+  <button id="skip" aria-label="Saltar fase"><svg viewBox="0 0 24 24"><path d="M6 6.5v11a.8.8 0 0 0 1.25.66L15 12.66a.8.8 0 0 0 0-1.32L7.25 5.84A.8.8 0 0 0 6 6.5Z" fill="currentColor"/><rect x="16.5" y="5.5" width="2.2" height="13" rx="1" fill="currentColor"/></svg></button>
+</div>
+<div class="fail" id="fail">Este navegador no puede mostrar WebGL.</div>
+
+<script type="module">
+import * as T from './vendor/three-r188.min.js';
+
+/* ---------------- Sesión simulada ---------------- */
+const EX = [{ n: 'Sentadillas', d: 40 }, { n: 'Flexiones', reps: 12, d: 30 }, { n: 'Comba', d: 45 }, { n: 'Plancha', d: 30 }];
+const ROUNDS = 3, REST = 20, RREST = 60, PREP = 10;
+const S = [{ t: 'prep', d: PREP, n: 'Preparados', r: 1 }];
+for (let r = 1; r <= ROUNDS; r++) EX.forEach((e, i) => {
+  S.push({ t: e.reps ? 'reps' : 'work', d: e.d, n: e.n, reps: e.reps, r });
+  if (i < EX.length - 1) S.push({ t: 'rest', d: REST, n: 'Descanso', r });
+  else if (r < ROUNDS) S.push({ t: 'rrest', d: RREST, n: 'Entre rondas', r });
+});
+let acc = 0; S.forEach(s => { s.a = acc; acc += s.d; s.b = acc; });
+const TOT = acc;
+const ROUND_RANGE = [...Array(ROUNDS)].map((_, i) => { const ss = S.filter(s => s.r === i + 1); return [ss[0].a / TOT, ss[ss.length - 1].b / TOT]; });
+const LBL = { work: 'Trabajo', reps: 'Repeticiones', rest: 'Descanso', rrest: 'Entre rondas', prep: 'Preparados' };
+const AGIT = { work: 1, reps: .85, rest: .12, rrest: .06, prep: .3 };
+const fmt = s => { s = Math.max(0, Math.ceil(s - 1e-9)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const tm = s => s.replace(/:/g, '<span class="col">:</span>');
+const $ = q => document.querySelector(q);
+
+/* Paletas: la de Ritmo (coral, rosa, perla) y la de la referencia (turquesa y coral) */
+const PALS = {
+  Ritmo: { work: '#ff7f5c', reps: '#ff7fbf', rest: '#e6e9f4', rrest: '#ade7e0', prep: '#8f98b8' },
+  Referencia: { work: '#33d6c5', reps: '#4fb4ff', rest: '#ff6f61', rrest: '#ff4f9a', prep: '#8f98b8' },
+};
+let pal = 'Ritmo';
+
+/* ---------------- Render ---------------- */
+let renderer;
+try { renderer = new T.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { $('#fail').style.display = 'grid'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x05060b, 1);
+const scene = new T.Scene(); scene.background = new T.Color(0x05060b);
+const camera = new T.PerspectiveCamera(35, 1, .1, 100);
+const root = new T.Group(); scene.add(root);
+const composer = new T.EffectComposer(renderer);
+composer.addPass(new T.RenderPass(scene, camera));
+const bloom = new T.UnrealBloomPass(new T.Vector2(1, 1), .35, .6, .82);
+composer.addPass(bloom);
+composer.addPass(new T.OutputPass());
+
+/* Textura de la sesión: color de cada instante (RGB) e índice del tramo (A) */
+const TW = 1024, tdata = new Uint8Array(TW * 4);
+const segTex = new T.DataTexture(tdata, TW, 1, T.RGBAFormat);
+segTex.colorSpace = T.SRGBColorSpace; segTex.magFilter = segTex.minFilter = T.NearestFilter; segTex.generateMipmaps = false;
+function paint() {
+  const P = PALS[pal];
+  for (let i = 0; i < TW; i++) {
+    const tt = (i + .5) / TW * TOT, k = S.findIndex(s => tt < s.b), c = new T.Color(P[S[k].t]);
+    const h = P[S[k].t].slice(1); tdata.set([parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), (k * 53) % 256], i * 4);
+  }
+  segTex.needsUpdate = true;
+  for (const [k, v] of Object.entries(P)) document.documentElement.style.setProperty('--c-' + k, v);
+}
+
+/* Uniformes compartidos */
+const G = {
+  uTime: { value: 0 }, uAgit: { value: .3 }, uProg: { value: 0 }, uCurA: { value: 0 }, uCurB: { value: 0 },
+  uEnd: { value: 0 }, uPulse: { value: 0 }, uSeg: { value: segTex },
+};
+
+const NOISE = /* glsl */`
+vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);
+  vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+  float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);
+  vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+  vec4 nm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=nm.x;p1*=nm.y;p2*=nm.z;p3*=nm.w;
+  vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
+  return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}`;
+
+/* Color de la sesión en el instante s, con mezcla orgánica entre tramos y los estados (hecho, actual, final) */
+const SESSION = /* glsl */`
+uniform sampler2D uSeg; uniform float uProg,uCurA,uCurB,uEnd,uTime,uAgit;
+vec3 sessionColor(float s, vec2 q){
+  float n=snoise(vec3(s*14.,q*1.3+uTime*(.06+.3*uAgit)));
+  vec3 c=vec3(0.);
+  for(int i=-2;i<=2;i++){ float o=float(i)*.006+n*.014; c+=texture2D(uSeg,vec2(clamp(s+o,0.,1.),.5)).rgb; }
+  c/=5.;
+  float m=smoothstep(.2,.95,snoise(vec3(s*26.,q*1.6+uTime*.18)));
+  c=mix(c,c*1.18+.04,m*.4);
+  float done=smoothstep(uProg+.0015,uProg-.0015,s);
+  float l=dot(c,vec3(.299,.587,.114));
+  c=mix(c,vec3(l)*.28+.015,done*.88);
+  float cur=step(uCurA,s)*step(s,uCurB);
+  c*=1.+cur*(.22+uEnd*(1.1+.7*sin(uTime*14.)));
+  c+=vec3(1.)*smoothstep(.003,0.,abs(s-uProg))*1.1;
+  return c;
+}`;
+
+/* Tubo procedural: el vértice se calcula a lo largo de una curva, así la forma se transforma en la GPU */
+const TUBE_VS = /* glsl */`
+uniform float uTime,uAgit,uPulse,uFluid,uClosed,uLen,uTubeR,uA,uB,uDesign,uR,uK,uFreq,uWaveA;
+varying float vS; varying float vU; varying vec3 vN; varying vec3 vV; varying vec2 vQ;
+${NOISE}
+vec3 lobe(float th,float k){ float a=.2*pow(3./k,1.5); float r=uR*(1.+a*cos(k*th)); return vec3(sin(th)*r,cos(th)*r,0.); }
+vec3 curve(float u){
+  float th=u*6.2831853;
+  if(uDesign<.5){ float r=uR*(1.+uPulse*.05*sin(5.*th+uTime*3.)); return vec3(sin(th)*r,cos(th)*r,0.); }
+  if(uDesign<1.5){ float k0=floor(uK); return mix(lobe(th,k0),lobe(th,k0+1.),fract(uK))*(1.+uPulse*.04*sin(uTime*4.)); }
+  if(uDesign<2.5){ return vec3(sin(th),cos(th),0.)*uR*(1.+uPulse*.03*sin(4.*th+uTime*3.)); }
+  float ph=u*6.2831853*uFreq+uTime*.45; float env=.6+.4*sin(u*3.14159);
+  return vec3((u-.5)*uLen, sin(ph)*uWaveA*env, cos(ph*.5+1.)*uWaveA*.5*env);
+}
+void main(){
+  float u=uv.x, v=uv.y*6.2831853, e=.0012;
+  vec3 c=curve(u); vec3 Tn=normalize(curve(u+e)-curve(u-e));
+  vec3 N=normalize(cross(Tn,vec3(0.,0.,1.))); vec3 B=normalize(cross(Tn,N));
+  vec3 dir=N*cos(v)+B*sin(v);
+  vec2 q=uClosed>.5?vec2(cos(u*6.2831853),sin(u*6.2831853))*1.6:vec2(u*uLen*1.4,0.);
+  float r=uTubeR;
+  if(uFluid>.5){
+    float spd=.1+.5*uAgit;
+    float n1=snoise(vec3(q,uTime*spd));
+    float n2=snoise(vec3(q*2.4+7.,uTime*spd*1.8));
+    r=uTubeR*(.5+.2*n1+.1*n2*(.5+uAgit));
+    r+=uTubeR*uAgit*.07*snoise(vec3(q*5.+vec2(cos(v),sin(v))*.7,uTime*2.6));
+    c+=(N*snoise(vec3(q*.8+3.,uTime*spd*.7))+B*snoise(vec3(q*.8+9.,uTime*spd*.7)))*uTubeR*.14;
+    r=min(r,uTubeR*.8);
+  }
+  if(uClosed<.5){ float k=abs(u-.5)*2.; r*=sqrt(max(0.,1.-pow(max(0.,k-.9)/.1,2.))); }
+  vec3 p=c+dir*r;
+  vS=uA+u*(uB-uA); vU=u; vQ=vec2(cos(v),sin(v))+q*.3;
+  vN=normalize(normalMatrix*dir);
+  vec4 mv=modelViewMatrix*vec4(p,1.); vV=-mv.xyz;
+  gl_Position=projectionMatrix*mv;
+}`;
+const FLUID_FS = /* glsl */`
+varying float vS; varying float vU; varying vec3 vN; varying vec3 vV; varying vec2 vQ;
+${NOISE}
+${SESSION}
+void main(){
+  vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 V=normalize(vV);
+  vec3 c=sessionColor(vS,vQ);
+  float ndv=abs(dot(N,V));
+  c*=.22+.66*pow(ndv,.8);
+  vec3 L=normalize(vec3(-.4,.7,.6));
+  c+=pow(max(dot(reflect(-V,N),L),0.),36.)*.28;
+  gl_FragColor=vec4(c,1.);
+}`;
+const GLASS_FS = /* glsl */`
+uniform sampler2D uSeg; uniform float uTime;
+varying float vS; varying float vU; varying vec3 vN; varying vec3 vV; varying vec2 vQ;
+void main(){
+  vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 V=normalize(vV);
+  float ndv=abs(dot(N,V)); float fr=pow(1.-ndv,2.3);
+  vec3 irid=.5+.5*cos(6.2831*(fr*1.2+vU*.9+uTime*.025+vec3(0.,.33,.67)));
+  vec3 tint=mix(vec3(.9,.95,1.),irid,.5);
+  vec3 R=reflect(-V,N);
+  float sp=pow(max(dot(R,normalize(vec3(-.5,.8,.55))),0.),90.)*1.5+pow(max(dot(R,normalize(vec3(.7,-.35,.6))),0.),24.)*.22;
+  float w=.0007*(1.+fr);
+  float a=texture2D(uSeg,vec2(clamp(vS-w,0.,1.),.5)).a, b=texture2D(uSeg,vec2(clamp(vS+w,0.,1.),.5)).a;
+  float front=gl_FrontFacing?1.:0.;
+  float line=step(.001,abs(a-b))*ndv*front;
+  float back=1.-front*.0; // la cara trasera se ve más tenue
+  vec3 col=(tint*fr*(gl_FrontFacing?.55:.22)+sp*(gl_FrontFacing?1.:.25))+vec3(line*.5);
+  float occ=.04+fr*.22+line*.25;
+  gl_FragColor=vec4(col,clamp(occ,0.,1.));
+}`;
+
+function tube(o) {
+  const per = {
+    uFluid: { value: 0 }, uClosed: { value: o.closed === false ? 0 : 1 }, uLen: { value: o.len || 1 }, uTubeR: { value: o.tubeR },
+    uA: { value: o.A ?? 0 }, uB: { value: o.B ?? 1 }, uDesign: { value: o.design }, uR: { value: o.R || 1.5 }, uK: { value: o.K || 3 },
+    uFreq: { value: o.freq || 1.25 }, uWaveA: { value: o.waveA || .5 },
+  };
+  const geo = new T.PlaneGeometry(1, 1, o.closed === false ? 420 : 520, 44);
+  geo.translate(.5, .5, 0); // uv y posición en 0..1 (la posición la sustituye el shader)
+  const mk = fluid => {
+    const m = new T.ShaderMaterial({
+      uniforms: { ...G, ...per, uFluid: { value: fluid ? 1 : 0 } }, vertexShader: TUBE_VS, fragmentShader: fluid ? FLUID_FS : GLASS_FS,
+      side: T.DoubleSide, transparent: !fluid, depthWrite: fluid,
+    });
+    if (!fluid) { m.blending = T.CustomBlending; m.blendSrc = T.OneFactor; m.blendDst = T.OneMinusSrcAlphaFactor; m.premultipliedAlpha = true; }
+    const mesh = new T.Mesh(geo, m); mesh.frustumCulled = false; mesh.renderOrder = fluid ? 0 : 2; return mesh;
+  };
+  const g = new T.Group(); g.add(mk(true), mk(false)); g.userData.u = per; return g;
+}
+
+/* Perlas: esfera de cuentas en espiral con un vórtice hacia la cámara; el color es el ángulo (la sesión como un reloj) */
+const PEARL_VS = /* glsl */`
+attribute float aI; uniform float uN,uTwist,uRad,uBead,uSpin,uTime,uAgit,uPulse,uCurA,uCurB,uProg,uEnd;
+varying float vS; varying vec3 vN; varying vec3 vV; varying vec2 vQ; varying float vDepth;
+${NOISE}
+void main(){
+  float t=(aI+.5)/uN; float phi=acos(1.-2.*t); float th=aI*2.39996323+uTwist*phi+uSpin;
+  vec3 d=vec3(sin(phi)*cos(th),sin(phi)*sin(th),cos(phi));
+  float s=fract(atan(d.x,d.y)/6.2831853);
+  float n=snoise(d*2.6+vec3(0.,0.,uTime*(.25+1.6*uAgit)));
+  float rad=uRad*(1.+uAgit*.05*n+uPulse*.06*sin(phi*8.-uTime*5.));
+  float hole=smoothstep(.5,1.1,phi)*smoothstep(2.32,2.62,3.14159-phi+1.6)*smoothstep(0.,.3,3.14159-.8-phi+.3);
+  float cur=step(uCurA,s)*step(s,uCurB);
+  float done=step(s,uProg);
+  float size=uBead*hole*(1.+cur*.28+uEnd*cur*.18*sin(uTime*14.))*(1.-done*.3);
+  vec3 p=d*rad+position*size;
+  vS=s; vQ=d.xy*2.; vDepth=d.z;
+  vN=normalize(normalMatrix*normal);
+  vec4 mv=modelViewMatrix*vec4(p,1.); vV=-mv.xyz;
+  gl_Position=projectionMatrix*mv;
+}`;
+const PEARL_FS = /* glsl */`
+varying float vS; varying vec3 vN; varying vec3 vV; varying vec2 vQ; varying float vDepth;
+${NOISE}
+${SESSION}
+void main(){
+  vec3 N=normalize(vN); vec3 V=normalize(vV);
+  vec3 c=sessionColor(vS,vQ);
+  float ndv=max(dot(N,V),0.); float fr=pow(1.-ndv,2.);
+  vec3 irid=.5+.5*cos(6.2831*(fr+vS+vec3(0.,.33,.67)));
+  c=c*(.25+.75*ndv)+fr*mix(vec3(1.),irid,.4)*.55;
+  vec3 R=reflect(-V,N);
+  c+=pow(max(dot(R,normalize(vec3(-.5,.8,.55))),0.),60.)*1.1;
+  c*=.3+.7*smoothstep(-1.,.35,vDepth);
+  gl_FragColor=vec4(c,1.);
+}`;
+function pearls() {
+  const sg = new T.SphereGeometry(1, 16, 12), ig = new T.InstancedBufferGeometry();
+  ig.index = sg.index; ig.setAttribute('position', sg.attributes.position); ig.setAttribute('normal', sg.attributes.normal);
+  const N = 1300, ai = new Float32Array(N); for (let i = 0; i < N; i++) ai[i] = i;
+  ig.setAttribute('aI', new T.InstancedBufferAttribute(ai, 1)); ig.instanceCount = N;
+  const per = { uN: { value: N }, uTwist: { value: 1.2 }, uRad: { value: 1.75 }, uBead: { value: .075 }, uSpin: { value: 0 } };
+  const m = new T.ShaderMaterial({ uniforms: { ...G, ...per }, vertexShader: PEARL_VS, fragmentShader: PEARL_FS });
+  const mesh = new T.Mesh(ig, m); mesh.frustumCulled = false;
+  const g = new T.Group(); g.add(mesh); g.userData.u = per; return g;
+}
+
+/* ---------------- Diseños ---------------- */
+const TILTS = [[.0, .0], [.42, -.38], [-.36, .44], [.2, .5]];
+const D = {
+  anillo: {
+    note: '<b>Anillo</b> · tubo de cristal con la sesión como fluido. Cada ronda inclina el anillo y lo hace vibrar.',
+    make() { const g = tube({ design: 0, R: 1.5, tubeR: .36 }); this.g = g; return g; },
+    update(r, k) { const [x, y] = TILTS[(r - 1) % TILTS.length]; this.g.rotation.x += (x - this.g.rotation.x) * k; this.g.rotation.y += (y - this.g.rotation.y) * k; },
+  },
+  trebol: {
+    note: '<b>Trébol</b> · el tubo tiene tantos lóbulos como la ronda + 2: se transforma de 3 a 4 y a 5 al completar cada ronda.',
+    make() { const g = tube({ design: 1, R: 1.42, tubeR: .3, K: 3 }); this.g = g; return g; },
+    update(r, k) { const u = this.g.userData.u.uK; u.value += (2 + r - u.value) * k; this.g.rotation.z += ((r - 1) * -.35 - this.g.rotation.z) * k; },
+  },
+  orbitas: {
+    note: '<b>Órbitas</b> · un anillo por ronda, como un giroscopio. La ronda en curso se pone de frente; las demás giran alrededor.',
+    make() {
+      const g = new T.Group(); this.rings = ROUND_RANGE.map(([A, B], i) => { const t = tube({ design: 2, R: 1.55 - i * .05, tubeR: .17, A, B }); g.add(t); return t; });
+      this.g = g; return g;
+    },
+    update(r, k) {
+      this.rings.forEach((ring, i) => {
+        const rel = i - (r - 1), side = (i + r) % 2 ? 1 : -1, tgt = rel === 0 ? [.12, -.08, 0] : [.62 * side, .55 * -side * Math.sign(rel), i * 1.1 + r * .4];
+        ring.rotation.x += (tgt[0] - ring.rotation.x) * k; ring.rotation.y += (tgt[1] - ring.rotation.y) * k; ring.rotation.z += (tgt[2] - ring.rotation.z) * k;
+      });
+    },
+  },
+  onda: {
+    note: '<b>Onda</b> · la sesión es una onda de cristal de izquierda a derecha. Cada ronda aumenta su frecuencia.',
+    make() { const g = tube({ design: 3, closed: false, len: 4.6, tubeR: .3, freq: 1.25, waveA: .5 }); g.position.y = -.62; this.g = g; return g; },
+    update(r, k) { const u = this.g.userData.u.uFreq; u.value += (1 + .5 * r - u.value) * k; },
+  },
+  perlas: {
+    note: '<b>Perlas</b> · cientos de cuentas de cristal en espiral; el color de cada una es su hora en la sesión. Cada ronda tuerce más el vórtice.',
+    make() { const g = pearls(); this.g = g; return g; },
+    update(r, k, dt) { const u = this.g.userData.u; u.uTwist.value += (1.2 + (r - 1) * 1.4 - u.uTwist.value) * k; u.uSpin.value += dt * (.04 + .3 * G.uAgit.value); },
+  },
+};
+let kind = 'anillo', cur3 = null;
+function show(k) {
+  kind = k; if (cur3) { root.remove(cur3); cur3.traverse(o => o.material?.dispose()); }
+  cur3 = D[k].make(); root.add(cur3);
+  document.body.dataset.k = k;
+  document.querySelectorAll('.bar [data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $('#note').innerHTML = D[k].note + ' El fluido se agita en el esfuerzo y se calma en el descanso; lo hecho pierde el color; los últimos segundos brillan.';
+  history.replaceState(null, '', '?k=' + k + (pal !== 'Ritmo' ? '&pal=' + pal : ''));
+  resize();
+}
+
+/* ---------------- Tamaño y cámara ---------------- */
+function resize() {
+  const w = innerWidth, h = innerHeight, a = w / h; camera.aspect = a;
+  const need = kind === 'onda' ? 4.95 : 4.05, fit = 2 * Math.tan(T.MathUtils.degToRad(17.5));
+  camera.position.set(0, 0, Math.max(kind === 'onda' ? 7.2 : 6.6, need / (fit * a)));
+  camera.updateProjectionMatrix(); renderer.setSize(w, h, false); composer.setSize(w, h);
+}
+addEventListener('resize', resize);
+const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth - .5; ptr.ty = e.clientY / innerHeight - .5; });
+
+/* ---------------- Bucle ---------------- */
+let te = 0, playing = true, speed = 5, last = performance.now(), lastRound = 1, roundAt = -10, lastIdx = -1;
+const SPEEDS = [1, 5, 20];
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (playing) { te += dt * speed; if (te >= TOT) te = 0; }
+  const idx = S.findIndex(s => te < s.b), s = S[idx], left = s.b - te;
+  G.uTime.value += dt;
+  G.uProg.value = te / TOT; G.uCurA.value = s.a / TOT; G.uCurB.value = s.b / TOT;
+  G.uAgit.value += (AGIT[s.t] - G.uAgit.value) * (1 - Math.exp(-dt * 1.6));
+  G.uEnd.value = s.t !== 'reps' && s.d >= 8 ? Math.max(0, Math.min(1, (5 - left) / 5)) : 0;
+  if (s.r !== lastRound) { lastRound = s.r; roundAt = G.uTime.value; }
+  G.uPulse.value = Math.exp(-(G.uTime.value - roundAt) * 1.4);
+  bloom.strength = .32 + G.uEnd.value * .6 + G.uPulse.value * .2;
+  D[kind].update(s.r, 1 - Math.exp(-dt * 1.7), dt);
+  ptr.x += (ptr.tx - ptr.x) * .05; ptr.y += (ptr.ty - ptr.y) * .05;
+  root.rotation.y = ptr.x * .35 + Math.sin(G.uTime.value * .2) * .06; root.rotation.x = ptr.y * .25 + Math.cos(G.uTime.value * .17) * .04;
+  if (idx !== lastIdx || (now | 0) % 4 === 0) {
+    lastIdx = idx;
+    const up = S.slice(idx, idx + 6).map(x => `<i style="--c:var(--c-${x.t})"></i>`).join('');
+    $('#ro').innerHTML = `<span class="ph">${LBL[s.t]}</span><span class="clock num">${s.reps ? '×' + s.reps : tm(fmt(left))}</span><span class="name">${s.t === 'rest' || s.t === 'rrest' ? 'Respira' : s.t === 'prep' ? 'Empieza con ' + S[1].n : s.n}</span><span class="dashes">${up}</span><span class="meta">Ronda ${s.r} de ${ROUNDS} · queda ${fmt(TOT - te)}</span>`;
+  }
+  composer.render(dt);
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- Controles ---------------- */
+const ICO = { pause: '<rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>', play: '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/>' };
+$('#tIco').innerHTML = ICO.pause;
+$('#toggle').onclick = () => { playing = !playing; $('#tIco').innerHTML = playing ? ICO.pause : ICO.play; };
+$('#speed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; $('#speed').textContent = '×' + speed; };
+$('#skip').onclick = () => { const s = S.find(x => te < x.b); te = s.b + .001; if (te >= TOT) te = 0; };
+$('#palBtn').onclick = () => { pal = pal === 'Ritmo' ? 'Referencia' : 'Ritmo'; $('#palBtn').textContent = 'Paleta: ' + pal; paint(); show(kind); };
+document.querySelectorAll('.bar [data-k]').forEach(b => b.onclick = () => show(b.dataset.k));
+
+const q = new URLSearchParams(location.search);
+if (PALS[q.get('pal')]) { pal = q.get('pal'); $('#palBtn').textContent = 'Paleta: ' + pal; }
+if (q.get('t')) te = +q.get('t');
+if (q.get('paused')) $('#toggle').click();
+paint();
+show(D[q.get('k')] ? q.get('k') : 'anillo');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
